@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Studio Mission Program — Launchpad</title>
+<style>
+/* ───────────────────────────────────────────
+   RESET & BASE
+   ─────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #0a0e17;
+  --bg-card:   #111827;
+  --bg-card-hover: #1a2332;
+  --border:    #1e293b;
+  --text:      #e2e8f0;
+  --text-dim:  #94a3b8;
+  --accent:    #00b4d8;
+  --accent-dim:#0078d4;
+  --green:     #22c55e;
+  --orange:    #f59e0b;
+  --red:       #ef4444;
+  --purple:    #a78bfa;
+  --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:      'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --radius:    10px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ───────────────────────────────────────────
+   UTILITY
+   ─────────────────────────────────────────── */
+.container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-subtitle {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+
+section {
+  padding: 100px 0;
+  position: relative;
+}
+
+/* Fade-in animation on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────
+   NAVIGATION
+   ─────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(10,14,23,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.5); }
+
+nav .nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+
+nav .logo {
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+nav .logo span { color: var(--text-dim); font-weight: 400; }
+
+nav .nav-links { display: flex; gap: 8px; list-style: none; }
+nav .nav-links a {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: .85rem;
+  color: var(--text-dim);
+  transition: all .2s;
+}
+nav .nav-links a:hover,
+nav .nav-links a.active {
+  color: var(--text);
+  background: rgba(0,180,216,.1);
+  text-decoration: none;
+}
+
+/* Mobile hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 22px; height: 2px;
+  background: var(--text-dim);
+  border-radius: 2px;
+  transition: .3s;
+}
+
+@media (max-width: 860px) {
+  .hamburger { display: flex; }
+  nav .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px; left: 0; right: 0;
+    flex-direction: column;
+    background: rgba(10,14,23,.97);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  nav .nav-links.open { display: flex; }
+}
+
+/* ───────────────────────────────────────────
+   HERO
+   ─────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: .5rem;
+}
+.hero-content h1 .highlight { color: var(--accent); }
+
+.hero-tagline {
+  font-size: 1.3rem;
+  color: var(--text-dim);
+  margin-bottom: 2rem;
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.progress-bar-wrap {
+  max-width: 340px;
+  margin: 0 auto 2.5rem;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+  border-radius: 3px;
+  transition: width 1.2s ease;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,180,216,.35);
+}
+
+/* ───────────────────────────────────────────
+   CARD GRID
+   ─────────────────────────────────────────── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 32px rgba(0,180,216,.12);
+}
+
+.card .card-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: var(--text-dim);
+  font-size: .92rem;
+}
+
+/* ───────────────────────────────────────────
+   SECTION 2 — TEAMS
+   ─────────────────────────────────────────── */
+#teams { background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%); }
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  margin-top: 2rem;
+}
+
+.role-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 18px;
+  text-align: center;
+  transition: transform .25s, border-color .25s;
+}
+.role-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.role-card .role-emoji { font-size: 2rem; margin-bottom: 8px; }
+.role-card h4 { font-size: 1rem; margin-bottom: 6px; }
+.role-card p { font-size: .82rem; color: var(--text-dim); }
+
+/* ───────────────────────────────────────────
+   SECTION 3 — GITHUB ONBOARDING
+   ─────────────────────────────────────────── */
+#github { background: var(--bg); }
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  cursor: pointer;
+  transition: border-color .25s;
+}
+.step:hover { border-color: var(--accent); }
+
+.step-num {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(0,180,216,.12);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.step-body h4 { margin-bottom: 4px; font-size: 1rem; }
+.step-body p { font-size: .88rem; color: var(--text-dim); margin-bottom: 8px; }
+
+.code-block {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: #c9d1d9;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+  display: none;
+}
+.step.expanded .code-block { display: block; }
+.step-toggle {
+  font-size: .75rem;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* ───────────────────────────────────────────
+   SECTION 4 — PROJECTS / VOTING
+   ─────────────────────────────────────────── */
+#projects { background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%); }
+
+.project-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  cursor: pointer;
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+  position: relative;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0,180,216,.1);
+}
+.project-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0,180,216,.25);
+}
+
+.project-card .badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 12px;
+}
+.badge-easy   { background: rgba(34,197,94,.15); color: var(--green); }
+.badge-medium { background: rgba(245,158,11,.15); color: var(--orange); }
+.badge-hard   { background: rgba(239,68,68,.15); color: var(--red); }
+
+.project-card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+.project-card .desc { color: var(--text-dim); font-size: .9rem; margin-bottom: 16px; }
+
+.outcomes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.outcomes li {
+  background: rgba(0,180,216,.08);
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: .75rem;
+}
+
+.vote-status {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: .9rem;
+  color: var(--text-dim);
+}
+.vote-status strong { color: var(--accent); }
+
+/* ───────────────────────────────────────────
+   SECTION 5 — ROADMAP
+   ─────────────────────────────────────────── */
+#roadmap { background: var(--bg); }
+
+.timeline {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-left: 48px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 18px; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 36px;
+}
+.timeline-dot {
+  position: absolute;
+  left: -39px; top: 4px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg);
+  z-index: 1;
+}
+.timeline-item.completed .timeline-dot { background: var(--green); }
+
+.timeline-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  transition: border-color .25s;
+}
+.timeline-card:hover { border-color: var(--accent); }
+
+.timeline-card .week-label {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.timeline-card h4 { margin-bottom: 6px; }
+.timeline-card p { font-size: .88rem; color: var(--text-dim); }
+
+/* ───────────────────────────────────────────
+   SECTION 6 — PROGRAMMING FUNDAMENTALS
+   ─────────────────────────────────────────── */
+#fundamentals { background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%); }
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.concept-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: transform .25s, border-color .25s;
+  text-align: center;
+}
+.concept-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.concept-card .concept-icon {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+  display: block;
+}
+.concept-card h4 { margin-bottom: 4px; }
+.concept-card p { font-size: .82rem; color: var(--text-dim); }
+
+/* ───────────────────────────────────────────
+   MODAL
+   ─────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0,0,0,.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 36px;
+  max-width: 560px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: translateY(20px);
+  transition: transform .3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal h3 { font-size: 1.3rem; margin-bottom: 8px; color: var(--accent); }
+.modal .analogy {
+  background: rgba(0,180,216,.06);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  border-radius: 0 6px 6px 0;
+  margin: 16px 0;
+  font-size: .9rem;
+  color: var(--text-dim);
+}
+.modal .code-block { display: block; margin-top: 16px; }
+.modal-close {
+  position: absolute;
+  top: 16px; right: 20px;
+  background: none; border: none;
+  color: var(--text-dim);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.modal-close:hover { color: var(--text); }
+.modal-wrapper { position: relative; }
+
+/* ───────────────────────────────────────────
+   SECTION 7 — MINDSET
+   ─────────────────────────────────────────── */
+#mindset { background: var(--bg); }
+
+.mindset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.mindset-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 22px;
+  transition: transform .25s, border-color .25s;
+}
+.mindset-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.mindset-card .m-icon {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  display: block;
+}
+.mindset-card h4 { margin-bottom: 8px; }
+.mindset-card p { font-size: .88rem; color: var(--text-dim); }
+.mindset-card ul {
+  margin-top: 10px;
+  padding-left: 18px;
+  font-size: .85rem;
+  color: var(--text-dim);
+}
+.mindset-card ul li { margin-bottom: 4px; }
+
+/* ───────────────────────────────────────────
+   SECTION 8 — DEMO DAY
+   ─────────────────────────────────────────── */
+#demo { background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%); }
+
+.countdown-grid {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.countdown-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 28px;
+  text-align: center;
+  min-width: 100px;
+}
+.countdown-box .num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.countdown-box .label {
+  font-size: .75rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.leaderboard {
+  max-width: 500px;
+  margin: 0 auto;
+}
+.leaderboard h3 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: var(--text-dim);
+}
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: border-color .2s;
+}
+.lb-row:hover { border-color: var(--accent); }
+.lb-rank {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent);
+  width: 28px;
+}
+.lb-team { flex: 1; font-weight: 600; }
+.lb-score { color: var(--text-dim); font-size: .85rem; }
+
+.demo-cta {
+  text-align: center;
+  margin-top: 3rem;
+}
+.demo-cta p {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.demo-cta span {
+  color: var(--text-dim);
+  font-size: .9rem;
+}
+
+/* ───────────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────────── */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: .82rem;
+}
+
+/* ───────────────────────────────────────────
+   SCROLLBAR
+   ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="logo">LAUNCHPAD <span>/ mission control</span></div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#teams">Teams</a></li>
+      <li><a href="#github">GitHub</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#fundamentals">Coding</a></li>
+      <li><a href="#mindset">Mindset</a></li>
+      <li><a href="#demo">Demo Day</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <h1><span class="highlight">AI Studio</span> Mission Program</h1>
+    <p class="hero-tagline">Think &middot; Build &middot; Ship</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Mission Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <a href="#teams" class="cta-btn">Enter Mission Control &darr;</a>
+  </div>
+</section>
+
+<!-- ═══════════════ TEAMS ═══════════════ -->
+<section id="teams">
+  <div class="container reveal">
+    <h2 class="section-title">Team Formation</h2>
+    <p class="section-subtitle">Engineering is a team sport. You'll form squads and own real roles — just like a startup.</p>
+    <p style="color:var(--text-dim); max-width:640px; margin-bottom:2rem; font-size:.95rem;">
+      Every team operates like a small product company. You'll assign roles, run standups, review each other's code, and ship together. No passengers — everyone contributes.
+    </p>
+    <div class="role-grid">
+      <div class="role-card">
+        <div class="role-emoji">&#128187;</div>
+        <h4>Frontend</h4>
+        <p>Build the user interface — HTML, CSS, JavaScript. Make it look great.</p>
+      </div>
+      <div class="role-card">
+        <div class="role-emoji">&#9881;&#65039;</div>
+        <h4>Backend</h4>
+        <p>APIs, databases, server logic. The engine under the hood.</p>
+      </div>
+      <div class="role-card">
+        <div class="role-emoji">&#128268;</div>
+        <h4>Hardware (ESP32)</h4>
+        <p>Sensors, microcontrollers, IoT. Bridge the physical and digital.</p>
+      </div>
+      <div class="role-card">
+        <div class="role-emoji">&#128270;</div>
+        <h4>QA / Testing</h4>
+        <p>Break things on purpose. Write tests. Guard quality.</p>
+      </div>
+      <div class="role-card">
+        <div class="role-emoji">&#128202;</div>
+        <h4>Product</h4>
+        <p>Define features, prioritize tasks, keep the team focused and shipping.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ GITHUB ONBOARDING ═══════════════ -->
+<section id="github">
+  <div class="container reveal">
+    <h2 class="section-title">GitHub Onboarding</h2>
+    <p class="section-subtitle">Your code lives on GitHub. Follow these steps to get set up from zero.</p>
+    <div class="steps" id="github-steps">
+
+      <div class="step" data-step="1">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Create a GitHub Account</h4>
+          <p>Go to <strong>github.com</strong> and sign up with your school email. Pick a professional username — this is your engineering identity.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block">1. Visit https://github.com
+2. Click "Sign up"
+3. Enter email, create password
+4. Choose a username (e.g., alex-codes)
+5. Verify your email</div>
+        </div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Create a Repository</h4>
+          <p>A repository (repo) is a project folder tracked by Git. Create your first one.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block">1. Click the "+" icon → "New repository"
+2. Name: my-first-project
+3. Check "Add a README file"
+4. Click "Create repository"</div>
+        </div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Clone the Repo Locally</h4>
+          <p>Download the repo to your computer so you can edit files with a real code editor.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block">git clone https://github.com/YOUR-USERNAME/my-first-project.git
+cd my-first-project</div>
+        </div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Make Your First Commit</h4>
+          <p>Edit a file, stage it, and save a snapshot (commit) with a message.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block"># Edit README.md with any text editor, then:
+git add README.md
+git commit -m "Update README with project description"</div>
+        </div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Push to GitHub</h4>
+          <p>Upload your local commits to the cloud so your team can see them.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block">git push origin main</div>
+        </div>
+      </div>
+
+      <div class="step" data-step="6">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Open a Pull Request</h4>
+          <p>When working on a feature, create a branch and open a PR for your team to review before merging.</p>
+          <span class="step-toggle">Show details</span>
+          <div class="code-block"># Create a new branch
+git checkout -b feature/add-login
+
+# Make changes, then push the branch
+git add .
+git commit -m "Add login page"
+git push origin feature/add-login
+
+# On GitHub:
+# 1. Click "Compare & pull request"
+# 2. Add a description of your changes
+# 3. Request a review from a teammate
+# 4. Merge after approval</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROJECTS ═══════════════ -->
+<section id="projects">
+  <div class="container reveal">
+    <h2 class="section-title">Project Options</h2>
+    <p class="section-subtitle">Your team will build one of these. Click to vote for your pick.</p>
+    <div class="card-grid" id="project-cards">
+
+      <div class="project-card" data-project="kahoot">
+        <span class="badge badge-medium">Medium</span>
+        <h3>Real-Time Quiz Platform</h3>
+        <p class="desc">Build a Kahoot-style app where a host creates quizzes and players join via code. Real-time scoring, leaderboards, and timed questions.</p>
+        <ul class="outcomes">
+          <li>WebSockets</li>
+          <li>Real-time sync</li>
+          <li>State management</li>
+          <li>UI/UX design</li>
+        </ul>
+      </div>
+
+      <div class="project-card" data-project="strava">
+        <span class="badge badge-easy">Beginner-Friendly</span>
+        <h3>Activity Tracker</h3>
+        <p class="desc">A mini Strava-like app to log workouts, track distances, and visualize progress with charts. Includes user profiles and activity feeds.</p>
+        <ul class="outcomes">
+          <li>CRUD operations</li>
+          <li>Data visualization</li>
+          <li>REST APIs</li>
+          <li>User auth</li>
+        </ul>
+      </div>
+
+      <div class="project-card" data-project="esp32">
+        <span class="badge badge-hard">Advanced</span>
+        <h3>ESP32 Messaging System</h3>
+        <p class="desc">IoT-based messaging using ESP32 microcontrollers, a relay server, and a web dashboard. Send messages between physical devices.</p>
+        <ul class="outcomes">
+          <li>IoT protocols</li>
+          <li>Hardware integration</li>
+          <li>Networking</li>
+          <li>Embedded C</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="vote-status" id="vote-status">Click a project card to cast your vote</div>
+  </div>
+</section>
+
+<!-- ═══════════════ ROADMAP ═══════════════ -->
+<section id="roadmap">
+  <div class="container reveal">
+    <h2 class="section-title">8-Week Roadmap</h2>
+    <p class="section-subtitle">Your mission timeline — from setup to shipping.</p>
+    <div class="timeline" id="timeline">
+
+      <div class="timeline-item" data-week="1">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 1</div>
+          <h4>Team Formation + GitHub + Environment Setup</h4>
+          <p>Form your squad, assign roles, set up GitHub repos, install tools, and make your first commit.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="2">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 2</div>
+          <h4>Programming Basics</h4>
+          <p>Variables, data types, conditionals, loops, and functions. Build small programs to solidify foundations.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="3">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 3</div>
+          <h4>Data Structures + Logic</h4>
+          <p>Arrays, objects, maps. Algorithmic thinking, problem decomposition, and debugging strategies.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="4">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 4</div>
+          <h4>Networking + APIs</h4>
+          <p>HTTP requests, JSON, REST APIs, fetch. Connect your app to the outside world.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="5">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 5</div>
+          <h4>AI Integration</h4>
+          <p>Use LLMs via API. Prompt engineering, AI-assisted coding, integrating intelligence into your project.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="6">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 6</div>
+          <h4>ESP32 + IoT Communication</h4>
+          <p>Microcontrollers, sensors, MQTT/HTTP messaging. Bridge hardware and software.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="7">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 7</div>
+          <h4>Project Sprint</h4>
+          <p>Full build mode. Integrate components, fix bugs, polish UI, write tests. Sprint to the finish line.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item" data-week="8">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="week-label">Week 8</div>
+          <h4>Demo Day</h4>
+          <p>Present your product. Live demo, Q&amp;A, peer review. Ship it.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FUNDAMENTALS ═══════════════ -->
+<section id="fundamentals">
+  <div class="container reveal">
+    <h2 class="section-title">Programming Fundamentals</h2>
+    <p class="section-subtitle">Click any concept to explore it with examples and real-world analogies.</p>
+    <div class="concept-grid" id="concept-grid">
+
+      <div class="concept-card" data-concept="variables">
+        <span class="concept-icon">&#128230;</span>
+        <h4>Variables</h4>
+        <p>Store and label data</p>
+      </div>
+
+      <div class="concept-card" data-concept="loops">
+        <span class="concept-icon">&#128260;</span>
+        <h4>Loops</h4>
+        <p>Repeat actions efficiently</p>
+      </div>
+
+      <div class="concept-card" data-concept="functions">
+        <span class="concept-icon">&#9889;</span>
+        <h4>Functions</h4>
+        <p>Reusable blocks of logic</p>
+      </div>
+
+      <div class="concept-card" data-concept="arrays">
+        <span class="concept-icon">&#128218;</span>
+        <h4>Arrays</h4>
+        <p>Ordered collections of items</p>
+      </div>
+
+      <div class="concept-card" data-concept="objects">
+        <span class="concept-icon">&#128737;&#65039;</span>
+        <h4>Objects</h4>
+        <p>Group related data together</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MODAL (shared) -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-wrapper">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div class="modal" id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ MINDSET ═══════════════ -->
+<section id="mindset">
+  <div class="container reveal">
+    <h2 class="section-title">Project Mindset</h2>
+    <p class="section-subtitle">Building software is more than writing code. It's a way of thinking.</p>
+    <div class="mindset-grid">
+
+      <div class="mindset-card">
+        <span class="m-icon">&#128268;</span>
+        <h4>Git Workflow</h4>
+        <p>Collaborate without chaos.</p>
+        <ul>
+          <li>Branch for every feature</li>
+          <li>Commit often with clear messages</li>
+          <li>Open Pull Requests for review</li>
+          <li>Never push directly to main</li>
+        </ul>
+      </div>
+
+      <div class="mindset-card">
+        <span class="m-icon">&#127939;</span>
+        <h4>Agile Sprints</h4>
+        <p>Ship in small, focused iterations.</p>
+        <ul>
+          <li>Plan weekly goals</li>
+          <li>Daily standups (what did I do? what's next? blockers?)</li>
+          <li>Demo at end of each sprint</li>
+          <li>Adapt and improve</li>
+        </ul>
+      </div>
+
+      <div class="mindset-card">
+        <span class="m-icon">&#129309;</span>
+        <h4>Team Collaboration</h4>
+        <p>Great products need great teams.</p>
+        <ul>
+          <li>Code reviews are learning moments</li>
+          <li>Ask questions early</li>
+          <li>Document decisions</li>
+          <li>Respect different skill levels</li>
+        </ul>
+      </div>
+
+      <div class="mindset-card">
+        <span class="m-icon">&#128027;</span>
+        <h4>Debugging Mindset</h4>
+        <p>Bugs are features of learning.</p>
+        <ul>
+          <li>Read the error message — it's trying to help</li>
+          <li>Reproduce the bug first</li>
+          <li>Isolate with console.log</li>
+          <li>Search, then ask</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ DEMO DAY ═══════════════ -->
+<section id="demo">
+  <div class="container reveal" style="text-align:center;">
+    <h2 class="section-title">Demo Day</h2>
+    <p class="section-subtitle">The countdown to launch. Ship your product to the world.</p>
+
+    <div class="countdown-grid" id="countdown">
+      <div class="countdown-box">
+        <div class="num" id="cd-days">--</div>
+        <div class="label">Days</div>
+      </div>
+      <div class="countdown-box">
+        <div class="num" id="cd-hours">--</div>
+        <div class="label">Hours</div>
+      </div>
+      <div class="countdown-box">
+        <div class="num" id="cd-mins">--</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="countdown-box">
+        <div class="num" id="cd-secs">--</div>
+        <div class="label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="leaderboard">
+      <h3>Leaderboard (Placeholder)</h3>
+      <div class="lb-row">
+        <div class="lb-rank">1</div>
+        <div class="lb-team">Team Alpha</div>
+        <div class="lb-score">-- pts</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank">2</div>
+        <div class="lb-team">Team Beta</div>
+        <div class="lb-score">-- pts</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank">3</div>
+        <div class="lb-team">Team Gamma</div>
+        <div class="lb-score">-- pts</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank">4</div>
+        <div class="lb-team">Team Delta</div>
+        <div class="lb-score">-- pts</div>
+      </div>
+    </div>
+
+    <div class="demo-cta">
+      <p>Ship your product.</p>
+      <span>Present. Demo. Iterate. Launch.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="container">
+    AI Studio Mission Program &middot; Launchpad &middot; 2026
+  </div>
+</footer>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ── Helpers ────────────────────────────── */
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* ── Nav scroll shadow + active link ──── */
+  const nav = $('#main-nav');
+  const sections = $$('section');
+  const navLinks = $$('.nav-links a');
+
+  function onScroll() {
+    const scrollY = window.scrollY;
+    nav.classList.toggle('scrolled', scrollY > 40);
+
+    let current = '';
+    for (const sec of sections) {
+      if (scrollY >= sec.offsetTop - 200) current = sec.id;
+    }
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Hamburger ──────────────────────────── */
+  const hamburger = $('#hamburger');
+  const navLinksUl = $('#nav-links');
+  hamburger.addEventListener('click', () => navLinksUl.classList.toggle('open'));
+  navLinksUl.addEventListener('click', e => {
+    if (e.target.tagName === 'A') navLinksUl.classList.remove('open');
+  });
+
+  /* ── Reveal on scroll ──────────────────── */
+  const revealEls = $$('.reveal');
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ── Hero canvas (network nodes) ──────── */
+  const canvas = $('#hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let nodes = [];
+  const NODE_COUNT = 60;
+  const CONNECT_DIST = 140;
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function initNodes() {
+    nodes = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        r: Math.random() * 2 + 1
+      });
+    }
+  }
+  initNodes();
+
+  function drawNodes() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+      if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,180,216,0.5)';
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CONNECT_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(0,180,216,${0.15 * (1 - dist / CONNECT_DIST)})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawNodes);
+  }
+  drawNodes();
+
+  /* ── Progress bar (simulated) ──────────── */
+  const progressFill = $('#progress-fill');
+  const progressPct = $('#progress-pct');
+  setTimeout(() => {
+    progressFill.style.width = '0%';
+    progressPct.textContent = '0%';
+  }, 600);
+
+  /* ── GitHub steps expand/collapse ──────── */
+  $$('.step').forEach(step => {
+    step.addEventListener('click', () => {
+      const wasExpanded = step.classList.contains('expanded');
+      $$('.step').forEach(s => s.classList.remove('expanded'));
+      if (!wasExpanded) step.classList.add('expanded');
+      const toggle = $('.step-toggle', step);
+      if (toggle) {
+        $$('.step-toggle').forEach(t => t.textContent = 'Show details');
+        if (!wasExpanded) toggle.textContent = 'Hide details';
+      }
+    });
+  });
+
+  /* ── Project voting ────────────────────── */
+  const projectCards = $$('.project-card');
+  const voteStatus = $('#vote-status');
+  const votes = { kahoot: 0, strava: 0, esp32: 0 };
+  const labels = { kahoot: 'Real-Time Quiz Platform', strava: 'Activity Tracker', esp32: 'ESP32 Messaging System' };
+  let userVote = null;
+
+  projectCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const proj = card.dataset.project;
+      if (userVote === proj) return;
+      if (userVote) votes[userVote]--;
+      userVote = proj;
+      votes[proj]++;
+      projectCards.forEach(c => c.classList.toggle('selected', c.dataset.project === proj));
+      voteStatus.innerHTML = `You voted for <strong>${labels[proj]}</strong>`;
+    });
+  });
+
+  /* ── Concept modal data ────────────────── */
+  const concepts = {
+    variables: {
+      title: 'Variables',
+      explanation: 'A variable is a named container that stores a value. You can change the value later, and refer to it by name throughout your program.',
+      analogy: 'Think of a variable like a labeled box. The label is the name, and whatever you put inside is the value. You can swap the contents anytime.',
+      code: `// Declaring variables in JavaScript
+let playerName = "Alex";
+let score = 0;
+const maxLives = 3;
+
+// Updating a variable
+score = score + 10;
+console.log(playerName + " has " + score + " points");`
+    },
+    loops: {
+      title: 'Loops',
+      explanation: 'A loop repeats a block of code multiple times. Use loops when you need to do something over and over — like processing every item in a list.',
+      analogy: 'Imagine you\'re handing out flyers to every house on a street. You don\'t write "go to house 1, go to house 2..." — you say "for each house, deliver a flyer." That\'s a loop.',
+      code: `// For loop — repeat 5 times
+for (let i = 1; i <= 5; i++) {
+  console.log("Round " + i);
+}
+
+// Loop through an array
+const fruits = ["apple", "banana", "cherry"];
+for (const fruit of fruits) {
+  console.log("I like " + fruit);
+}`
+    },
+    functions: {
+      title: 'Functions',
+      explanation: 'A function is a reusable block of code that performs a specific task. You define it once and call it whenever you need that logic.',
+      analogy: 'A function is like a recipe. You write the steps once, and anyone can follow it anytime. You can also customize it with ingredients (parameters).',
+      code: `// Define a function
+function greet(name) {
+  return "Hello, " + name + "!";
+}
+
+// Call it
+console.log(greet("Alex"));   // "Hello, Alex!"
+console.log(greet("Jordan")); // "Hello, Jordan!"
+
+// Arrow function
+const double = (n) => n * 2;
+console.log(double(7)); // 14`
+    },
+    arrays: {
+      title: 'Arrays',
+      explanation: 'An array is an ordered list of values. Each value has an index (position), starting from 0. Arrays let you store and work with collections of data.',
+      analogy: 'An array is like a numbered row of lockers. Locker 0 has your shoes, locker 1 has your bag, locker 2 has your jacket. You access each by its number.',
+      code: `// Create an array
+const team = ["Alice", "Bob", "Charlie"];
+
+// Access by index
+console.log(team[0]); // "Alice"
+
+// Add an item
+team.push("Diana");
+
+// Find length
+console.log(team.length); // 4
+
+// Loop through
+team.forEach((member, i) => {
+  console.log(i + ": " + member);
+});`
+    },
+    objects: {
+      title: 'Objects',
+      explanation: 'An object groups related data under one name using key-value pairs. Objects let you model real-world things in code.',
+      analogy: 'An object is like an ID card. It has fields (name, age, school) and each field has a value. All the info belongs to one person.',
+      code: `// Create an object
+const student = {
+  name: "Alex",
+  age: 15,
+  grade: 10,
+  skills: ["JavaScript", "Python"]
+};
+
+// Access properties
+console.log(student.name);     // "Alex"
+console.log(student.skills[0]); // "JavaScript"
+
+// Update
+student.age = 16;
+
+// Add new property
+student.team = "Alpha";`
+    }
+  };
+
+  const modalOverlay = $('#modal-overlay');
+  const modalContent = $('#modal-content');
+  const modalClose = $('#modal-close');
+
+  $$('.concept-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.concept;
+      const c = concepts[key];
+      if (!c) return;
+      modalContent.innerHTML = `
+        <h3>${c.title}</h3>
+        <p style="color:var(--text-dim); margin-top:8px;">${c.explanation}</p>
+        <div class="analogy"><strong>Real-world analogy:</strong> ${c.analogy}</div>
+        <div class="code-block">${escapeHtml(c.code)}</div>
+      `;
+      modalOverlay.classList.add('open');
+    });
+  });
+
+  modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
+  modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') modalOverlay.classList.remove('open');
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ── Countdown timer ───────────────────── */
+  // Set demo day 8 weeks from a configurable start; default: 8 weeks from today
+  const demoDate = new Date();
+  demoDate.setDate(demoDate.getDate() + 56); // 8 weeks
+  demoDate.setHours(10, 0, 0, 0);
+
+  function updateCountdown() {
+    const now = new Date();
+    let diff = demoDate - now;
+    if (diff < 0) diff = 0;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    $('#cd-days').textContent = String(d).padStart(2, '0');
+    $('#cd-hours').textContent = String(h).padStart(2, '0');
+    $('#cd-mins').textContent = String(m).padStart(2, '0');
+    $('#cd-secs').textContent = String(s).padStart(2, '0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+})();
+</script>
+</body>
+</html>
