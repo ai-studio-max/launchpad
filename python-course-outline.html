@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Course Outline — From Zero to Web Service</title>
+<style>
+/* ───────────────────────────────────────────
+   RESET & BASE
+   ─────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #0a0e17;
+  --bg-card:   #111827;
+  --bg-card-hover: #1a2332;
+  --border:    #1e293b;
+  --text:      #e2e8f0;
+  --text-dim:  #94a3b8;
+  --accent:    #00b4d8;
+  --accent-dim:#0078d4;
+  --green:     #22c55e;
+  --orange:    #f59e0b;
+  --red:       #ef4444;
+  --purple:    #a78bfa;
+  --pink:      #f472b6;
+  --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:      'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --radius:    10px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ───────────────────────────────────────────
+   UTILITY
+   ─────────────────────────────────────────── */
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-subtitle {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+
+section {
+  padding: 80px 0;
+  position: relative;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────
+   NAVIGATION
+   ─────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(10,14,23,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.5); }
+
+nav .nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+nav .logo {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+nav .logo span { color: var(--text-dim); font-weight: 400; }
+
+nav .nav-links { display: flex; gap: 6px; list-style: none; }
+nav .nav-links a {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: .82rem;
+  color: var(--text-dim);
+  transition: all .2s;
+}
+nav .nav-links a:hover,
+nav .nav-links a.active {
+  color: var(--text);
+  background: rgba(0,180,216,.1);
+  text-decoration: none;
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 22px; height: 2px;
+  background: var(--text-dim);
+  border-radius: 2px;
+  transition: .3s;
+}
+
+@media (max-width: 720px) {
+  .hamburger { display: flex; }
+  nav .nav-links {
+    display: none;
+    position: absolute;
+    top: 56px; left: 0; right: 0;
+    flex-direction: column;
+    background: rgba(10,14,23,.97);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  nav .nav-links.open { display: flex; }
+}
+
+/* ───────────────────────────────────────────
+   HERO
+   ─────────────────────────────────────────── */
+#hero {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: .4rem;
+}
+.hero-content h1 .highlight { color: var(--accent); }
+
+.hero-tagline {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: .8rem;
+  font-weight: 300;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: rgba(0,180,216,.12);
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  margin-bottom: 1.5rem;
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+  max-width: 400px;
+  margin: 1.5rem auto 2rem;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  border-radius: 3px;
+  transition: width 1.2s ease;
+}
+
+.session-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.session-nav a {
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.session-nav .completed-btn {
+  background: rgba(34,197,94,.12);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,.25);
+}
+.session-nav .completed-btn:hover {
+  background: rgba(34,197,94,.2);
+  text-decoration: none;
+}
+.session-nav .upcoming-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  color: #fff;
+  border: none;
+}
+.session-nav .upcoming-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,180,216,.3);
+  text-decoration: none;
+}
+
+/* ───────────────────────────────────────────
+   CHAPTER TIMELINE
+   ─────────────────────────────────────────── */
+.timeline {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding-left: 52px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--green) 0%, var(--green) var(--progress), var(--border) var(--progress), var(--border) 100%);
+}
+
+.chapter {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.chapter-dot {
+  position: absolute;
+  left: -41px; top: 22px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 3px solid var(--bg);
+  z-index: 1;
+  transition: background .3s;
+}
+.chapter.completed .chapter-dot { background: var(--green); }
+.chapter.current .chapter-dot {
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(0,180,216,.5);
+}
+
+.chapter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  cursor: pointer;
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+}
+.chapter-card:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+.chapter.completed .chapter-card {
+  border-left: 3px solid var(--green);
+}
+.chapter.current .chapter-card {
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 4px 20px rgba(0,180,216,.1);
+}
+
+.chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chapter-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.chapter-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.chapter-header h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.chapter-status {
+  font-size: .7rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+.status-completed { background: rgba(34,197,94,.12); color: var(--green); }
+.status-current { background: rgba(0,180,216,.12); color: var(--accent); }
+.status-upcoming { background: rgba(148,163,184,.1); color: var(--text-dim); }
+
+.chapter-arrow {
+  color: var(--text-dim);
+  font-size: .8rem;
+  transition: transform .3s;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.chapter.open .chapter-arrow { transform: rotate(180deg); }
+
+.chapter-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+.chapter.open .chapter-body {
+  max-height: 2000px;
+}
+
+.chapter-body-inner {
+  padding-top: 20px;
+}
+
+.chapter-desc {
+  color: var(--text-dim);
+  font-size: .92rem;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+/* Topics list */
+.topics-list {
+  list-style: none;
+  margin-bottom: 16px;
+}
+.topics-list li {
+  padding: 8px 0;
+  padding-left: 24px;
+  position: relative;
+  font-size: .9rem;
+  color: var(--text-dim);
+  border-bottom: 1px solid rgba(30,41,59,.5);
+}
+.topics-list li:last-child { border-bottom: none; }
+.topics-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 14px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .5;
+}
+.chapter.completed .topics-list li::before { background: var(--green); }
+
+/* Code block */
+.code-block {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: #c9d1d9;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.code-label {
+  position: absolute;
+  top: 8px; right: 12px;
+  font-size: .65rem;
+  color: var(--text-dim);
+  background: rgba(30,41,59,.8);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+/* Exercise box */
+.exercise-box {
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-top: 8px;
+}
+.exercise-box h4 {
+  color: var(--orange);
+  font-size: .9rem;
+  margin-bottom: 6px;
+}
+.exercise-box p {
+  font-size: .86rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   GOAL SECTION
+   ─────────────────────────────────────────── */
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.goal-card .goal-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+}
+.goal-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.goal-card p {
+  font-size: .95rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.goal-card .skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.goal-card .skill-tag {
+  background: rgba(0,180,216,.08);
+  color: var(--accent);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+/* ───────────────────────────────────────────
+   PART DIVIDER
+   ─────────────────────────────────────────── */
+.part-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 2.5rem 0;
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.part-divider::before,
+.part-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+.part-label {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.part-label.done { color: var(--green); }
+.part-label.next { color: var(--accent); }
+
+/* ───────────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────────── */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: .82rem;
+}
+
+/* ───────────────────────────────────────────
+   SCROLLBAR
+   ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* ───────────────────────────────────────────
+   RESPONSIVE
+   ─────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .chapter-card { padding: 18px 16px; }
+  .chapter-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+  .chapter-header h3 { font-size: 1rem; }
+  .chapter-status { display: none; }
+  .timeline { padding-left: 44px; }
+}
+
+/* ───────────────────────────────────────────
+   PRINT
+   ─────────────────────────────────────────── */
+@media print {
+  nav, #hero-canvas, .session-nav { display: none; }
+  body { background: #fff; color: #111; }
+  .code-block { background: #f6f8fa; color: #24292e; border-color: #d0d7de; }
+  .chapter-body { max-height: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="logo">PYTHON <span>/ course outline</span></div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#completed">Completed</a></li>
+      <li><a href="#upcoming">Upcoming</a></li>
+      <li><a href="#goal">End Goal</a></li>
+      <li><a href="index.html">Launchpad</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">15 CHAPTERS</div>
+    <h1><span class="highlight">Python</span> Course Outline</h1>
+    <p class="hero-tagline">From Zero to Web Service</p>
+    <p style="color:var(--text-dim); max-width:540px; margin:0 auto 1rem; font-size:.92rem;">
+      A structured path for 9th &amp; 10th graders &mdash; starting with the fundamentals and building up to a fully functional Flask web service that returns JSON and persists data.
+    </p>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Course Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="session-nav">
+      <a href="#completed" class="completed-btn">Completed Chapters</a>
+      <a href="#upcoming" class="upcoming-btn">What's Next</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ COMPLETED CHAPTERS ═══════════════ -->
+<section id="completed">
+  <div class="container reveal">
+    <h2 class="section-title">Course Chapters</h2>
+    <p class="section-subtitle">Click any chapter to expand its details, topics, and exercises.</p>
+
+    <div class="part-divider">
+      <span class="part-label done">Part 1 &mdash; Completed</span>
+    </div>
+
+    <div class="timeline" id="timeline" style="--progress: 40%;">
+
+      <!-- CHAPTER 1 -->
+      <div class="chapter completed" data-chapter="1">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#128220;</div>
+              <div>
+                <div class="chapter-label">Chapter 1</div>
+                <h3>Data Types</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Understanding the basic building blocks of data in Python &mdash; what kinds of values exist and how Python handles them.</p>
+              <ul class="topics-list">
+                <li><code>int</code> &mdash; whole numbers (e.g., <code>42</code>, <code>-7</code>)</li>
+                <li><code>float</code> &mdash; decimal numbers (e.g., <code>3.14</code>, <code>-0.5</code>)</li>
+                <li><code>str</code> &mdash; text / strings (e.g., <code>"hello"</code>)</li>
+                <li><code>bool</code> &mdash; True or False</li>
+                <li>Using <code>type()</code> to check what kind of data you have</li>
+                <li>Type casting with <code>int()</code>, <code>str()</code>, <code>float()</code></li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>name = "Aisha"          # str
+age = 15                 # int
+gpa = 3.85               # float
+is_student = True        # bool
+
+print(type(name))        # &lt;class 'str'&gt;
+print(int("42"))         # 42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 2 -->
+      <div class="chapter completed" data-chapter="2">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#128230;</div>
+              <div>
+                <div class="chapter-label">Chapter 2</div>
+                <h3>Variables</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Naming and storing values so you can reuse and update them throughout your program.</p>
+              <ul class="topics-list">
+                <li>Variable assignment with <code>=</code></li>
+                <li>Naming conventions &mdash; <code>snake_case</code>, no spaces, start with a letter or <code>_</code></li>
+                <li>Reassigning variables</li>
+                <li>Multiple assignment (<code>a, b = 1, 2</code>)</li>
+                <li>Constants by convention (<code>MAX_SCORE = 100</code>)</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>player_name = "Alex"
+score = 0
+
+# Reassign
+score = score + 10
+print(player_name, "has", score, "points")</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 3 -->
+      <div class="chapter completed" data-chapter="3">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#9000;</div>
+              <div>
+                <div class="chapter-label">Chapter 3</div>
+                <h3>input() &amp; User Interaction</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Making programs interactive by reading input from the user at the keyboard.</p>
+              <ul class="topics-list">
+                <li><code>input()</code> always returns a string</li>
+                <li>Prompting the user with a message</li>
+                <li>Type casting input &mdash; <code>int(input(...))</code></li>
+                <li>Building simple interactive programs</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>name = input("What's your name? ")
+age = int(input("How old are you? "))
+
+print(f"Hi {name}, you'll be {age + 1} next year!")</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 4 -->
+      <div class="chapter completed" data-chapter="4">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#9889;</div>
+              <div>
+                <div class="chapter-label">Chapter 4</div>
+                <h3>Functions</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Organizing code into reusable blocks. Write once, call anywhere.</p>
+              <ul class="topics-list">
+                <li>Defining functions with <code>def</code></li>
+                <li>Parameters and arguments</li>
+                <li>Return values with <code>return</code></li>
+                <li>Default parameter values</li>
+                <li>Variable scope &mdash; local vs global</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+print(greet("Aisha"))           # Hello, Aisha!
+print(greet("Omar", "Salam"))   # Salam, Omar!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 5 -->
+      <div class="chapter completed" data-chapter="5">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#128230;</div>
+              <div>
+                <div class="chapter-label">Chapter 5</div>
+                <h3>Modules &amp; pip</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Tapping into Python's vast ecosystem &mdash; use code other people have already written.</p>
+              <ul class="topics-list">
+                <li><code>import</code> statement &mdash; using built-in modules</li>
+                <li>Standard library highlights: <code>math</code>, <code>random</code>, <code>datetime</code></li>
+                <li>Installing third-party packages with <code>pip</code></li>
+                <li>Using <code>from module import thing</code></li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>import random
+import math
+
+# Roll a dice
+roll = random.randint(1, 6)
+print(f"You rolled a {roll}")
+
+# Use math
+print(math.sqrt(144))  # 12.0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 6 -->
+      <div class="chapter completed" data-chapter="6">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(34,197,94,.12);">&#128196;</div>
+              <div>
+                <div class="chapter-label">Chapter 6</div>
+                <h3>File I/O</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-completed">Completed</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Reading from and writing to files &mdash; making your programs work with data that persists beyond a single run.</p>
+              <ul class="topics-list">
+                <li><code>open()</code> function &mdash; read, write, append modes</li>
+                <li>The <code>with</code> statement for safe file handling</li>
+                <li>Reading: <code>.read()</code>, <code>.readline()</code>, <code>.readlines()</code></li>
+                <li>Writing and appending data to files</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span># Write to a file
+with open("notes.txt", "w") as f:
+    f.write("Hello from Python!\n")
+    f.write("File I/O is useful.\n")
+
+# Read it back
+with open("notes.txt", "r") as f:
+    content = f.read()
+    print(content)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 2 DIVIDER -->
+      <div class="part-divider" style="margin-left:-52px; max-width:calc(100% + 52px);">
+        <span class="part-label next">Part 2 &mdash; Upcoming</span>
+      </div>
+
+      <!-- CHAPTER 7 -->
+      <div class="chapter current" data-chapter="7">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(0,180,216,.12);">&#127760;</div>
+              <div>
+                <div class="chapter-label">Chapter 7</div>
+                <h3>How the Web Works</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-current">Up Next</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Before writing a web service, understand what happens when you type a URL into a browser. This is a theory session &mdash; no coding, just building the mental model.</p>
+              <ul class="topics-list">
+                <li>Client and server &mdash; who asks, who answers</li>
+                <li>What happens when you visit a URL</li>
+                <li>HTTP request and response model</li>
+                <li>HTTP methods: GET and POST</li>
+                <li>Status codes: 200 (OK), 404 (Not Found), 500 (Server Error)</li>
+                <li>Ports &mdash; what <code>localhost:5000</code> means</li>
+              </ul>
+              <div class="exercise-box">
+                <h4>Activity</h4>
+                <p>Open browser Dev Tools (F12), go to the Network tab, and visit any website. Inspect the requests together &mdash; see the method, status code, and response.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 8 -->
+      <div class="chapter" data-chapter="8">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128293;</div>
+              <div>
+                <div class="chapter-label">Chapter 8</div>
+                <h3>Flask Hello World</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">The big moment &mdash; build and run your first web server. See your code respond to a browser request in real time.</p>
+              <ul class="topics-list">
+                <li><code>pip install flask</code></li>
+                <li>The simplest possible Flask app in a single file</li>
+                <li>What decorators do (surface-level: "connects a function to a URL")</li>
+                <li>Running the server &mdash; <code>python app.py</code></li>
+                <li>Opening <code>localhost:5000</code> in the browser</li>
+                <li>Adding a second route: <code>/about</code></li>
+                <li><code>debug=True</code> &mdash; auto-reload on changes</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def hello():
+    return "Hello, World!"
+
+@app.route("/about")
+def about():
+    return "This is my first web service!"
+
+if __name__ == "__main__":
+    app.run(debug=True)</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Add a <code>/greet/&lt;name&gt;</code> route that returns "Hello, {name}!" &mdash; test it by visiting <code>localhost:5000/greet/YourName</code> in the browser.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 9 -->
+      <div class="chapter" data-chapter="9">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128256;</div>
+              <div>
+                <div class="chapter-label">Chapter 9</div>
+                <h3>Control Flow</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Making your code make decisions. Different inputs, different outcomes.</p>
+              <ul class="topics-list">
+                <li><code>if</code> / <code>elif</code> / <code>else</code> statements</li>
+                <li>Comparison operators: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></li>
+                <li>Logical operators: <code>and</code>, <code>or</code>, <code>not</code></li>
+                <li>Applying control flow in Flask routes</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>@app.route("/check/&lt;int:number&gt;")
+def check_number(number):
+    if number % 2 == 0:
+        return f"{number} is even"
+    else:
+        return f"{number} is odd"</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Create a <code>/grade/&lt;score&gt;</code> route that returns "A", "B", "C", "D", or "F" based on the score.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 10 -->
+      <div class="chapter" data-chapter="10">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128260;</div>
+              <div>
+                <div class="chapter-label">Chapter 10</div>
+                <h3>Loops &amp; Lists</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Repeating actions and storing collections of data &mdash; the foundation for handling multiple records.</p>
+              <ul class="topics-list">
+                <li><code>for</code> loops and <code>range()</code></li>
+                <li><code>while</code> loops, <code>break</code>, <code>continue</code></li>
+                <li>Lists: creating, indexing, slicing</li>
+                <li><code>.append()</code>, <code>.remove()</code>, <code>.sort()</code></li>
+                <li>Looping through lists</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>students = ["Aisha", "Omar", "Sara", "Zain"]
+
+@app.route("/students")
+def list_students():
+    result = ""
+    for i, name in enumerate(students, 1):
+        result += f"{i}. {name}\n"
+    return f"&lt;pre&gt;{result}&lt;/pre&gt;"</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Create a <code>/students</code> route that displays all students from a list, and a <code>/count</code> route that returns how many students there are.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 11 -->
+      <div class="chapter" data-chapter="11">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128218;</div>
+              <div>
+                <div class="chapter-label">Chapter 11</div>
+                <h3>Dictionaries</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Structured data with key-value pairs &mdash; this is how real-world data is modeled, and it maps directly to JSON.</p>
+              <ul class="topics-list">
+                <li>Creating dictionaries with <code>{}</code></li>
+                <li>Accessing, updating, and deleting keys</li>
+                <li>Nested dictionaries</li>
+                <li>Lists of dictionaries &mdash; modeling collections</li>
+                <li>Looping through keys and values</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>students = [
+    {"name": "Aisha", "age": 15, "grade": "A"},
+    {"name": "Omar",  "age": 16, "grade": "B"},
+]
+
+@app.route("/students/&lt;name&gt;")
+def get_student(name):
+    for s in students:
+        if s["name"].lower() == name.lower():
+            return f"{s['name']}, Age: {s['age']}, Grade: {s['grade']}"
+    return "Student not found", 404</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Build a student lookup route. Store students as a list of dicts and return their info by name via the URL.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 12 -->
+      <div class="chapter" data-chapter="12">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128203;</div>
+              <div>
+                <div class="chapter-label">Chapter 12</div>
+                <h3>JSON &amp; jsonify()</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">The universal language of web APIs. Your routes will now return proper JSON instead of plain strings &mdash; this is when it becomes a real API.</p>
+              <ul class="topics-list">
+                <li>What JSON is and why the web uses it</li>
+                <li><code>import json</code> &mdash; <code>json.dumps()</code> and <code>json.loads()</code></li>
+                <li>Flask's <code>jsonify()</code> function</li>
+                <li>Reading and writing JSON files</li>
+                <li>Refactoring plain-string routes to return JSON</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>from flask import Flask, jsonify
+
+@app.route("/api/students")
+def api_students():
+    students = [
+        {"name": "Aisha", "age": 15, "grade": "A"},
+        {"name": "Omar",  "age": 16, "grade": "B"},
+    ]
+    return jsonify(students)</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Refactor all your existing routes to return JSON using <code>jsonify()</code>. Test them in the browser and see the structured data.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 13 -->
+      <div class="chapter" data-chapter="13">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128737;</div>
+              <div>
+                <div class="chapter-label">Chapter 13</div>
+                <h3>Error Handling</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Gracefully handling things that go wrong &mdash; bad input, missing data, unexpected errors. Return proper HTTP status codes.</p>
+              <ul class="topics-list">
+                <li><code>try</code> / <code>except</code> / <code>finally</code></li>
+                <li>Common exceptions: <code>ValueError</code>, <code>KeyError</code>, <code>FileNotFoundError</code></li>
+                <li>Returning proper HTTP status codes (404, 400)</li>
+                <li>JSON error responses</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>@app.route("/api/students/&lt;name&gt;")
+def get_student(name):
+    try:
+        for s in students:
+            if s["name"].lower() == name.lower():
+                return jsonify(s)
+        return jsonify({"error": "Student not found"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Make your <code>/api/students/&lt;name&gt;</code> route return a proper 404 JSON response when a student doesn't exist. Test with a name that isn't in your list.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 14 -->
+      <div class="chapter" data-chapter="14">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128228;</div>
+              <div>
+                <div class="chapter-label">Chapter 14</div>
+                <h3>POST Requests &amp; Receiving Data</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">So far your API only reads data. Now it can accept data too &mdash; users can add new records by sending POST requests.</p>
+              <ul class="topics-list">
+                <li>GET vs POST &mdash; reading vs sending data</li>
+                <li><code>request.get_json()</code> to read incoming data</li>
+                <li>Adding new items through the API</li>
+                <li>Testing with browser Dev Tools or Postman</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>from flask import Flask, jsonify, request
+
+@app.route("/api/students", methods=["POST"])
+def add_student():
+    data = request.get_json()
+    students.append(data)
+    return jsonify({"message": "Student added!", "student": data}), 201</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Add a POST route for <code>/api/students</code> that accepts JSON with name, age, and grade. Test it by sending a POST request using Postman or curl.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 15 -->
+      <div class="chapter" data-chapter="15">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128190;</div>
+              <div>
+                <div class="chapter-label">Chapter 15</div>
+                <h3>Persistent Storage with JSON Files</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <p class="chapter-desc">Right now, data disappears when the server restarts. Fix that by saving to a JSON file &mdash; connecting File I/O from Chapter 6 with everything you've learned since.</p>
+              <ul class="topics-list">
+                <li>Save student data to a <code>.json</code> file on every change</li>
+                <li>Load data from the file when the server starts</li>
+                <li>Full CRUD &mdash; Create, Read, Update, Delete through the API</li>
+                <li>Data persists across server restarts</li>
+              </ul>
+              <div class="code-block"><span class="code-label">Python</span>import json
+
+DATA_FILE = "students.json"
+
+def load_students():
+    try:
+        with open(DATA_FILE, "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_students(data):
+    with open(DATA_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
+students = load_students()</div>
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Wire up <code>save_students()</code> to your POST route. Add a few students via the API, restart the server, and confirm the data is still there.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /timeline -->
+  </div>
+</section>
+
+<!-- ═══════════════ END GOAL ═══════════════ -->
+<section id="goal" style="background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%);">
+  <div class="container reveal" style="text-align:center;">
+    <h2 class="section-title">The End Goal</h2>
+    <p class="section-subtitle">By Chapter 15, you will have built this from scratch.</p>
+
+    <div class="goal-card">
+      <span class="goal-icon">&#127919;</span>
+      <h3>A Full Python Web Service</h3>
+      <p>
+        A Flask API that handles GET and POST requests, returns proper JSON responses with correct status codes,
+        validates input, handles errors gracefully, and persists data to a JSON file. A real backend that you built line by line.
+      </p>
+      <div class="skill-tags">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">Flask</span>
+        <span class="skill-tag">HTTP</span>
+        <span class="skill-tag">JSON</span>
+        <span class="skill-tag">REST API</span>
+        <span class="skill-tag">File I/O</span>
+        <span class="skill-tag">Error Handling</span>
+        <span class="skill-tag">CRUD</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="container">
+    AI Studio Mission Program &middot; Python Course Outline &middot; 2026
+  </div>
+</footer>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* ── Nav scroll shadow + active link ──── */
+  const nav = $('#main-nav');
+  const sections = $$('section');
+  const navLinks = $$('.nav-links a');
+
+  function onScroll() {
+    const scrollY = window.scrollY;
+    nav.classList.toggle('scrolled', scrollY > 40);
+
+    let current = '';
+    for (const sec of sections) {
+      if (scrollY >= sec.offsetTop - 200) current = sec.id;
+    }
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Hamburger ──────────────────────────── */
+  const hamburger = $('#hamburger');
+  const navLinksUl = $('#nav-links');
+  hamburger.addEventListener('click', () => navLinksUl.classList.toggle('open'));
+  navLinksUl.addEventListener('click', e => {
+    if (e.target.tagName === 'A') navLinksUl.classList.remove('open');
+  });
+
+  /* ── Reveal on scroll ──────────────────── */
+  const revealEls = $$('.reveal');
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ── Hero canvas (network nodes) ──────── */
+  const canvas = $('#hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let nodes = [];
+  const NODE_COUNT = 50;
+  const CONNECT_DIST = 130;
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function initNodes() {
+    nodes = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1
+      });
+    }
+  }
+  initNodes();
+
+  function drawNodes() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+      if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,180,216,0.5)';
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CONNECT_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(0,180,216,${0.15 * (1 - dist / CONNECT_DIST)})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawNodes);
+  }
+  drawNodes();
+
+  /* ── Progress bar ──────────────────────── */
+  const TOTAL = 15;
+  const COMPLETED = 6;
+  const pct = Math.round((COMPLETED / TOTAL) * 100);
+  setTimeout(() => {
+    $('#progress-fill').style.width = pct + '%';
+    $('#progress-pct').textContent = pct + '%';
+  }, 600);
+
+  /* ── Chapter accordion ─────────────────── */
+  $$('.chapter').forEach(chapter => {
+    const card = $('.chapter-card', chapter);
+    card.addEventListener('click', () => {
+      const wasOpen = chapter.classList.contains('open');
+      // Close all others
+      $$('.chapter').forEach(c => c.classList.remove('open'));
+      if (!wasOpen) chapter.classList.add('open');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

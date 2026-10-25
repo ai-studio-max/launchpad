@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework Grades: Random Adventure Generator</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1a1a2e;
+    background: #f5f6fa;
+    line-height: 1.7;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ──────────────────────── */
+  .report-header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    padding: 36px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+  }
+
+  .report-header .course-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+
+  .report-header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .report-header .subtitle {
+    font-size: 1rem;
+    color: #cbd5e1;
+    font-style: italic;
+  }
+
+  .report-header .meta {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  /* ── Class Summary ─────────────── */
+  .class-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .summary-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .summary-card .number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .summary-card .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+    margin-top: 4px;
+  }
+
+  .summary-card.blue .number { color: #2563eb; }
+  .summary-card.green .number { color: #16a34a; }
+  .summary-card.amber .number { color: #d97706; }
+  .summary-card.purple .number { color: #7c3aed; }
+
+  /* ── Student Card ──────────────── */
+  .student-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 0;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .student-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 32px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .student-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .grade-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    font-weight: 800;
+  }
+
+  .grade-badge .score {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .grade-badge .out-of {
+    font-size: 0.65rem;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+
+  .grade-a {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    color: #15803d;
+  }
+
+  .grade-b {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1d4ed8;
+  }
+
+  .grade-c {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #b45309;
+  }
+
+  .grade-d {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #dc2626;
+  }
+
+  .student-body {
+    padding: 24px 32px;
+  }
+
+  /* ── Checklist ─────────────────── */
+  .requirement-section h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+
+  .requirement-section h3:first-child {
+    margin-top: 0;
+  }
+
+  .checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #f8fafc;
+  }
+
+  .checklist li:last-child {
+    border-bottom: none;
+  }
+
+  .check-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .check-pass {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  .check-fail {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .check-warn {
+    background: #fef3c7;
+    color: #d97706;
+  }
+
+  /* ── Feedback ──────────────────── */
+  .feedback-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .feedback-section h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+    margin-bottom: 10px;
+  }
+
+  .feedback-good {
+    background: #f0fdf4;
+    border-left: 3px solid #22c55e;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #166534;
+  }
+
+  .feedback-improve {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #92400e;
+  }
+
+  .feedback-critical {
+    background: #fef2f2;
+    border-left: 3px solid #ef4444;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #991b1b;
+  }
+
+  .feedback-good strong,
+  .feedback-improve strong,
+  .feedback-critical strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── Stretch Goals ─────────────── */
+  .stretch-section {
+    margin-top: 16px;
+  }
+
+  .stretch-badge {
+    display: inline-block;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #15803d;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  .stretch-badge.not-attempted {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #94a3b8;
+  }
+
+  /* ── Code snippet ──────────────── */
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.86em;
+    color: #be185d;
+  }
+
+  /* ── Footer ────────────────────── */
+  .report-footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.8rem;
+    color: #9ca3af;
+    margin-top: 20px;
+  }
+
+  /* ── Print ──────────────────────── */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .student-card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
+    .report-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .grade-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="report-header">
+  <div class="course-label">AI Studio Mission Program &mdash; Python Course</div>
+  <h1>Homework Grades: Random Adventure Generator</h1>
+  <p class="subtitle">Chapters 1&ndash;8 &bull; Flask Web App Assignment</p>
+  <div class="meta">Reviewed: July 24, 2026 &bull; 3 submissions</div>
+</div>
+
+<!-- ═══════════ CLASS SUMMARY ═══════════ -->
+<div class="class-summary">
+  <div class="summary-card blue">
+    <div class="number">3</div>
+    <div class="label">Submissions</div>
+  </div>
+  <div class="summary-card green">
+    <div class="number">80</div>
+    <div class="label">Class Average</div>
+  </div>
+  <div class="summary-card purple">
+    <div class="number">98</div>
+    <div class="label">Highest Score</div>
+  </div>
+  <div class="summary-card amber">
+    <div class="number">62</div>
+    <div class="label">Lowest Score</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--                        DARSHU                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="student-card">
+  <div class="student-header">
+    <div>
+      <div class="student-name">Darshu</div>
+      <div style="font-size:0.85rem; color:#6b7280;">Files submitted: <code>app.py</code>, <code>adventure.txt</code>, <code>roles.txt</code></div>
+    </div>
+    <div class="grade-badge grade-a">
+      <div class="score">98</div>
+      <div class="out-of">/ 100</div>
+    </div>
+  </div>
+
+  <div class="student-body">
+    <div class="requirement-section">
+      <h3>Core Requirements</h3>
+      <ul class="checklist">
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/</code> &mdash; Welcome page lists all available routes (including stretch routes)</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/hero</code> &mdash; Generates random hero with stats; <code>generate_hero()</code> is a separate function called from the route</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/adventure</code> &mdash; Picks a random quest, appends to log, returns hero name + adventure</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/history</code> &mdash; Shows numbered adventures; handles both <code>FileNotFoundError</code> and empty file</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/about</code> &mdash; Returns info about the app and the builder</li>
+        <li><span class="check-icon check-pass">&#10003;</span> Uses <code>with open(...)</code> for all file operations</li>
+        <li><span class="check-icon check-pass">&#10003;</span> Uses f-strings throughout for string formatting</li>
+        <li><span class="check-icon check-pass">&#10003;</span> Uses <code>Response(..., mimetype="text/plain")</code> for clean browser output</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>app.run(debug=True)</code> at the bottom</li>
+        <li><span class="check-icon check-warn">!</span> <code>adventures.txt</code> &mdash; File submitted as <code>adventure.txt</code> (missing the &ldquo;s&rdquo;). The code reads <code>adventures.txt</code>, so it won&rsquo;t find the file and will fall back to the hardcoded list. Easy fix &mdash; just rename the file.</li>
+      </ul>
+
+      <h3>Stretch Goals</h3>
+      <div class="stretch-section">
+        <span class="stretch-badge">Stat Check (SUCCESS/FAILED)</span>
+        <span class="stretch-badge">Adventure Count (/stats)</span>
+        <span class="stretch-badge">Custom Roles File (roles.txt)</span>
+        <span class="stretch-badge">Reset (/reset)</span>
+      </div>
+      <p style="font-size:0.85rem; color:#6b7280; margin-top:8px;">All four stretch goals completed!</p>
+    </div>
+
+    <div class="feedback-section">
+      <h3>Feedback</h3>
+      <div class="feedback-good">
+        <strong>Excellent work overall.</strong>
+        Clean, well-structured code with proper separation of concerns. The <code>generate_hero()</code> function is correctly defined separately and called from the route. Error handling is thorough &mdash; you even handle the empty-file edge case in <code>/history</code>. Using <code>Response</code> with <code>mimetype="text/plain"</code> is a smart touch for proper formatting. Completing all four stretch goals shows strong understanding. The <code>roles.txt</code> file adds creative roles like Paladin, Necromancer, and Bard.
+      </div>
+      <div class="feedback-improve">
+        <strong>One small fix needed.</strong>
+        Your adventures file is named <code>adventure.txt</code> but your code reads <code>adventures.txt</code> (with an &ldquo;s&rdquo;). Because of your fallback mechanism the app still works, but the file you wrote is never actually used. Rename it to <code>adventures.txt</code> and you&rsquo;re at 100%.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--                        ANTARA                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="student-card">
+  <div class="student-header">
+    <div>
+      <div class="student-name">Antara</div>
+      <div style="font-size:0.85rem; color:#6b7280;">Files submitted: <code>app.py</code>, <code>adventures.txt</code></div>
+    </div>
+    <div class="grade-badge grade-b">
+      <div class="score">80</div>
+      <div class="out-of">/ 100</div>
+    </div>
+  </div>
+
+  <div class="student-body">
+    <div class="requirement-section">
+      <h3>Core Requirements</h3>
+      <ul class="checklist">
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/</code> &mdash; Welcome page lists available routes</li>
+        <li><span class="check-icon check-warn">!</span> <code>/hero</code> &mdash; Generates a random hero with stats and role, but the route function <em>is</em> <code>generate_hero()</code> instead of being a separate helper function called from the route. The assignment asked you to write a separate function and call it.</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/adventure</code> &mdash; Picks a random quest and appends it to the log file</li>
+        <li><span class="check-icon check-fail">&#10007;</span> <code>/history</code> &mdash; Does not handle <code>FileNotFoundError</code>. Visiting <code>/history</code> before any adventures will crash the app. Also does not number the adventures.</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/about</code> &mdash; Returns a description of the app and credits the builder</li>
+        <li><span class="check-icon check-fail">&#10007;</span> Does NOT use <code>with open(...)</code> &mdash; uses <code>open()</code> / <code>.close()</code> pattern instead throughout. The assignment specifically required <code>with open(...)</code>.</li>
+        <li><span class="check-icon check-pass">&#10003;</span> Uses f-strings for formatting</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>app.run(debug=True)</code> at the bottom</li>
+        <li><span class="check-icon check-warn">!</span> <code>adventures.txt</code> &mdash; 13 scenarios included, but they are copied directly from the assignment examples rather than original content</li>
+      </ul>
+
+      <h3>Stretch Goals</h3>
+      <div class="stretch-section">
+        <span class="stretch-badge not-attempted">Stat Check &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Adventure Count &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Custom Roles File &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Reset &mdash; not attempted</span>
+      </div>
+    </div>
+
+    <div class="feedback-section">
+      <h3>Feedback</h3>
+      <div class="feedback-good">
+        <strong>Good progress &mdash; the core app works.</strong>
+        All five routes are present, the hero generation logic with <code>random.randint</code> and <code>random.choice</code> is correct, and the adventure system reads from the file and logs to disk. Using <code>&lt;pre&gt;</code> tags to preserve formatting is a practical solution.
+      </div>
+      <div class="feedback-critical">
+        <strong>Missing error handling on <code>/history</code>.</strong>
+        If no adventures have been taken yet, <code>open("adventure_log.txt")</code> will throw a <code>FileNotFoundError</code> and the app will crash. Wrap the file read in a <code>try</code>/<code>except</code> block. The assignment specifically called this out.
+      </div>
+      <div class="feedback-improve">
+        <strong>Use <code>with open(...)</code> instead of manual <code>open()</code>/<code>.close()</code>.</strong>
+        The assignment required using context managers (<code>with open(...) as f:</code>). This ensures files are properly closed even if an error occurs. Currently you use <code>file = open(...)</code> and <code>file.close()</code> in three places &mdash; convert these to <code>with</code> blocks.
+      </div>
+      <div class="feedback-improve">
+        <strong>Separate <code>generate_hero()</code> from the route.</strong>
+        The assignment asked you to define <code>generate_hero()</code> as its own function and then call it from the <code>/hero</code> route function. Right now your route function is named <code>generate_hero</code>, so there is no separation. Create a distinct route function (e.g. <code>def hero():</code>) that calls <code>generate_hero()</code>.
+      </div>
+      <div class="feedback-improve">
+        <strong>Number the history entries and write your own adventures.</strong>
+        The <code>/history</code> output should number each adventure (1, 2, 3...). Also, try writing your own creative adventure scenarios instead of using the examples from the assignment sheet.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--                         NISHI                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="student-card">
+  <div class="student-header">
+    <div>
+      <div class="student-name">Nishi</div>
+      <div style="font-size:0.85rem; color:#6b7280;">Files submitted: <code>app.py</code> only</div>
+    </div>
+    <div class="grade-badge grade-c">
+      <div class="score">62</div>
+      <div class="out-of">/ 100</div>
+    </div>
+  </div>
+
+  <div class="student-body">
+    <div class="requirement-section">
+      <h3>Core Requirements</h3>
+      <ul class="checklist">
+        <li><span class="check-icon check-warn">!</span> <code>/</code> &mdash; Welcome message present but has a typo (&ldquo;Wekcome&rdquo;) and does NOT list the available routes as required</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/hero</code> &mdash; <code>generate_hero()</code> defined as a separate function and called from the route. Stats and role randomization work correctly.</li>
+        <li><span class="check-icon check-fail">&#10007;</span> <code>/adventure</code> &mdash; Logic is correct, but <code>adventures.txt</code> was not submitted. The app will crash with <code>FileNotFoundError</code> when this route is visited.</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/history</code> &mdash; Reads the log, numbers entries, and handles <code>FileNotFoundError</code> with a friendly message</li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>/about</code> &mdash; Returns a description of the app and credits the builder</li>
+        <li><span class="check-icon check-warn">!</span> Uses <code>with open(...)</code> in <code>/adventure</code> and <code>/history</code>, but file is missing so it can&rsquo;t be verified end-to-end</li>
+        <li><span class="check-icon check-warn">!</span> Uses string concatenation instead of f-strings in <code>generate_hero()</code></li>
+        <li><span class="check-icon check-pass">&#10003;</span> <code>app.run(debug=True)</code> at the bottom</li>
+        <li><span class="check-icon check-fail">&#10007;</span> <code>adventures.txt</code> &mdash; NOT submitted (required file)</li>
+      </ul>
+
+      <h3>Stretch Goals</h3>
+      <div class="stretch-section">
+        <span class="stretch-badge not-attempted">Stat Check &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Adventure Count &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Custom Roles File &mdash; not attempted</span>
+        <span class="stretch-badge not-attempted">Reset &mdash; not attempted</span>
+      </div>
+    </div>
+
+    <div class="feedback-section">
+      <h3>Feedback</h3>
+      <div class="feedback-good">
+        <strong>Good code structure.</strong>
+        You correctly defined <code>generate_hero()</code> as a separate function and called it from the route &mdash; that&rsquo;s exactly what was asked. The <code>/history</code> route properly uses <code>try</code>/<code>except FileNotFoundError</code> and numbers the entries. The <code>/adventure</code> route correctly uses <code>with open(...)</code> for both reading and writing.
+      </div>
+      <div class="feedback-critical">
+        <strong>Missing <code>adventures.txt</code> &mdash; the app cannot run.</strong>
+        The <code>/adventure</code> route tries to read <code>adventures.txt</code>, but this file was not submitted. Without it, visiting <code>/adventure</code> will crash. This was one of the two required files to submit. Please create the file with at least 6 adventure scenarios.
+      </div>
+      <div class="feedback-improve">
+        <strong>Fix the typos.</strong>
+        &ldquo;Wekcome&rdquo; should be &ldquo;Welcome&rdquo; on the home page. &ldquo;Rouge&rdquo; should be &ldquo;Rogue&rdquo; in the roles list. Small details matter!
+      </div>
+      <div class="feedback-improve">
+        <strong>Welcome page should list available routes.</strong>
+        The assignment asks the <code>/</code> route to show a list of available routes (<code>/hero</code>, <code>/adventure</code>, <code>/history</code>, <code>/about</code>) so users know what to visit. Currently it only shows a one-line greeting.
+      </div>
+      <div class="feedback-improve">
+        <strong>Use f-strings and <code>HERO_NAME</code> consistently.</strong>
+        In <code>generate_hero()</code>, you use string concatenation with <code>+</code> and <code>str()</code>. F-strings are cleaner: <code>f"Hero: {HERO_NAME} the {role}"</code>. Also, in <code>/history</code>, you hardcode &ldquo;Nishi&rsquo;s&rdquo; instead of using the <code>HERO_NAME</code> variable &mdash; if the name changes, the history won&rsquo;t match.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ GRADING RUBRIC ═══════════ -->
+<div class="student-card">
+  <div class="student-header">
+    <div>
+      <div class="student-name" style="font-size:1.1rem;">Grading Rubric Used</div>
+    </div>
+  </div>
+  <div class="student-body">
+    <table style="width:100%; font-size:0.88rem; border-collapse:collapse;">
+      <thead>
+        <tr style="text-align:left; border-bottom:2px solid #e5e7eb;">
+          <th style="padding:8px 12px;">Category</th>
+          <th style="padding:8px 12px;">Points</th>
+          <th style="padding:8px 12px;">What Was Evaluated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Route: <code>/</code></td>
+          <td style="padding:8px 12px;">10</td>
+          <td style="padding:8px 12px;">Welcome message with list of available routes</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Route: <code>/hero</code></td>
+          <td style="padding:8px 12px;">15</td>
+          <td style="padding:8px 12px;">Separate <code>generate_hero()</code> function; random stats &amp; role; formatted output</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Route: <code>/adventure</code></td>
+          <td style="padding:8px 12px;">15</td>
+          <td style="padding:8px 12px;">Reads from <code>adventures.txt</code>; appends to log; returns hero name + quest</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Route: <code>/history</code></td>
+          <td style="padding:8px 12px;">15</td>
+          <td style="padding:8px 12px;">Numbered entries; <code>try</code>/<code>except FileNotFoundError</code>; friendly fallback message</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Route: <code>/about</code></td>
+          <td style="padding:8px 12px;">5</td>
+          <td style="padding:8px 12px;">App description and builder credit</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;"><code>adventures.txt</code></td>
+          <td style="padding:8px 12px;">10</td>
+          <td style="padding:8px 12px;">At least 6 original scenarios submitted</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Code Quality</td>
+          <td style="padding:8px 12px;">20</td>
+          <td style="padding:8px 12px;">Uses <code>with open(...)</code>; f-strings; clean structure; <code>app.run(debug=True)</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:600;">Correctness</td>
+          <td style="padding:8px 12px;">10</td>
+          <td style="padding:8px 12px;">No crashes, typos in code, or logic errors</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 12px; font-weight:700;">Total</td>
+          <td style="padding:8px 12px; font-weight:700;">100</td>
+          <td style="padding:8px 12px; color:#6b7280;">(Stretch goals noted but not scored against base grade)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div class="report-footer">
+  AI Studio Mission Program &bull; Python Course &bull; Chapters 1&ndash;8 Homework Review &bull; July 2026
+</div>
+
+</div>
+</body>
+</html>

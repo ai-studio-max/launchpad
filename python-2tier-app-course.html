@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2-Tier App Course — SPA + Python Web Service</title>
+<style>
+/* ───────────────────────────────────────────
+   RESET & BASE
+   ─────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #0a0e17;
+  --bg-card:   #111827;
+  --bg-card-hover: #1a2332;
+  --border:    #1e293b;
+  --text:      #e2e8f0;
+  --text-dim:  #94a3b8;
+  --accent:    #00b4d8;
+  --accent-dim:#0078d4;
+  --green:     #22c55e;
+  --orange:    #f59e0b;
+  --red:       #ef4444;
+  --purple:    #a78bfa;
+  --pink:      #f472b6;
+  --teal:      #2dd4bf;
+  --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:      'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --radius:    10px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ───────────────────────────────────────────
+   UTILITY
+   ─────────────────────────────────────────── */
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-subtitle {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+
+section {
+  padding: 80px 0;
+  position: relative;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────
+   NAVIGATION
+   ─────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(10,14,23,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.5); }
+
+nav .nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+nav .logo {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+nav .logo span { color: var(--text-dim); font-weight: 400; }
+
+nav .nav-links { display: flex; gap: 6px; list-style: none; }
+nav .nav-links a {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: .82rem;
+  color: var(--text-dim);
+  transition: all .2s;
+}
+nav .nav-links a:hover,
+nav .nav-links a.active {
+  color: var(--text);
+  background: rgba(0,180,216,.1);
+  text-decoration: none;
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 22px; height: 2px;
+  background: var(--text-dim);
+  border-radius: 2px;
+  transition: .3s;
+}
+
+@media (max-width: 720px) {
+  .hamburger { display: flex; }
+  nav .nav-links {
+    display: none;
+    position: absolute;
+    top: 56px; left: 0; right: 0;
+    flex-direction: column;
+    background: rgba(10,14,23,.97);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  nav .nav-links.open { display: flex; }
+}
+
+/* ───────────────────────────────────────────
+   HERO
+   ─────────────────────────────────────────── */
+#hero {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: .4rem;
+}
+.hero-content h1 .highlight { color: var(--accent); }
+.hero-content h1 .highlight-purple { color: var(--purple); }
+
+.hero-tagline {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: .8rem;
+  font-weight: 300;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: rgba(167,139,250,.12);
+  color: var(--purple);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  margin-bottom: 1.5rem;
+}
+
+/* Architecture diagram */
+.arch-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 2rem auto 2rem;
+  max-width: 600px;
+  flex-wrap: wrap;
+}
+
+.arch-box {
+  padding: 16px 28px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: .95rem;
+  text-align: center;
+  min-width: 160px;
+}
+.arch-box small {
+  display: block;
+  font-weight: 400;
+  font-size: .75rem;
+  margin-top: 4px;
+  opacity: .7;
+}
+.arch-frontend {
+  background: rgba(167,139,250,.15);
+  border: 1px solid rgba(167,139,250,.3);
+  color: var(--purple);
+}
+.arch-backend {
+  background: rgba(0,180,216,.12);
+  border: 1px solid rgba(0,180,216,.25);
+  color: var(--accent);
+}
+.arch-arrow {
+  font-size: 1.8rem;
+  color: var(--text-dim);
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.arch-arrow small {
+  font-size: .6rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+  max-width: 400px;
+  margin: 1.5rem auto 2rem;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--purple), var(--accent));
+  border-radius: 3px;
+  transition: width 1.2s ease;
+}
+
+.session-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.session-nav a {
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.session-nav .prereq-btn {
+  background: rgba(34,197,94,.12);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,.25);
+}
+.session-nav .prereq-btn:hover {
+  background: rgba(34,197,94,.2);
+  text-decoration: none;
+}
+.session-nav .start-btn {
+  background: linear-gradient(135deg, var(--purple), var(--accent));
+  color: #fff;
+  border: none;
+}
+.session-nav .start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(167,139,250,.3);
+  text-decoration: none;
+}
+
+/* ───────────────────────────────────────────
+   PREREQUISITES SECTION
+   ─────────────────────────────────────────── */
+.prereq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.prereq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.prereq-check {
+  color: var(--green);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.prereq-item h4 {
+  font-size: .9rem;
+  margin-bottom: 2px;
+}
+.prereq-item p {
+  font-size: .78rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   CHAPTER TIMELINE
+   ─────────────────────────────────────────── */
+.timeline {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding-left: 52px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--purple) 0%, var(--accent) 50%, var(--border) 50%);
+}
+
+.chapter {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.chapter-dot {
+  position: absolute;
+  left: -41px; top: 22px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 3px solid var(--bg);
+  z-index: 1;
+  transition: background .3s;
+}
+.chapter.current .chapter-dot {
+  background: var(--purple);
+  box-shadow: 0 0 12px rgba(167,139,250,.5);
+}
+
+.chapter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  cursor: pointer;
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+}
+.chapter-card:hover {
+  border-color: var(--purple);
+  transform: translateX(4px);
+}
+.chapter.current .chapter-card {
+  border-left: 3px solid var(--purple);
+  box-shadow: 0 4px 20px rgba(167,139,250,.1);
+}
+
+.chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chapter-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.chapter-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.chapter-header h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.chapter-status {
+  font-size: .7rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+.status-current { background: rgba(167,139,250,.12); color: var(--purple); }
+.status-upcoming { background: rgba(148,163,184,.1); color: var(--text-dim); }
+
+.chapter-arrow {
+  color: var(--text-dim);
+  font-size: .8rem;
+  transition: transform .3s;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.chapter.open .chapter-arrow { transform: rotate(180deg); }
+
+.chapter-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+.chapter.open .chapter-body {
+  max-height: 4000px;
+}
+
+.chapter-body-inner {
+  padding-top: 20px;
+}
+
+.chapter-desc {
+  color: var(--text-dim);
+  font-size: .92rem;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+/* Key concept callout */
+.key-concept {
+  background: rgba(167,139,250,.06);
+  border: 1px solid rgba(167,139,250,.2);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.key-concept .kc-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.key-concept p {
+  font-size: .88rem;
+  color: var(--purple);
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* Topics list */
+.topics-list {
+  list-style: none;
+  margin-bottom: 16px;
+}
+.topics-list li {
+  padding: 8px 0;
+  padding-left: 24px;
+  position: relative;
+  font-size: .9rem;
+  color: var(--text-dim);
+  border-bottom: 1px solid rgba(30,41,59,.5);
+}
+.topics-list li:last-child { border-bottom: none; }
+.topics-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 14px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  opacity: .5;
+}
+
+/* Code blocks */
+.code-block {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: #c9d1d9;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.code-label {
+  position: absolute;
+  top: 8px; right: 12px;
+  font-size: .65rem;
+  color: var(--text-dim);
+  background: rgba(30,41,59,.8);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+/* Side-by-side code blocks */
+.code-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+@media (max-width: 700px) {
+  .code-split { grid-template-columns: 1fr; }
+}
+
+/* Exercise box */
+.exercise-box {
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-top: 8px;
+}
+.exercise-box h4 {
+  color: var(--orange);
+  font-size: .9rem;
+  margin-bottom: 6px;
+}
+.exercise-box p, .exercise-box li {
+  font-size: .86rem;
+  color: var(--text-dim);
+}
+.exercise-box ul {
+  margin-top: 8px;
+  padding-left: 20px;
+}
+.exercise-box li {
+  margin-bottom: 4px;
+}
+
+/* Tip box */
+.tip-box {
+  background: rgba(34,197,94,.06);
+  border: 1px solid rgba(34,197,94,.2);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+.tip-box h4 {
+  color: var(--green);
+  font-size: .85rem;
+  margin-bottom: 4px;
+}
+.tip-box p {
+  font-size: .84rem;
+  color: var(--text-dim);
+}
+
+/* Warning box */
+.warning-box {
+  background: rgba(239,68,68,.06);
+  border: 1px solid rgba(239,68,68,.2);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+.warning-box h4 {
+  color: var(--red);
+  font-size: .85rem;
+  margin-bottom: 4px;
+}
+.warning-box p {
+  font-size: .84rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   PART DIVIDER
+   ─────────────────────────────────────────── */
+.part-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 2.5rem 0;
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.part-divider::before,
+.part-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+.part-label {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.part-label.purple { color: var(--purple); }
+.part-label.teal { color: var(--teal); }
+.part-label.orange { color: var(--orange); }
+
+/* ───────────────────────────────────────────
+   AVOID LIST
+   ─────────────────────────────────────────── */
+.avoid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.avoid-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.avoid-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.avoid-item h4 {
+  font-size: .88rem;
+  margin-bottom: 2px;
+  color: var(--red);
+}
+.avoid-item p {
+  font-size: .78rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   PROJECT IDEAS
+   ─────────────────────────────────────────── */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: border-color .25s, transform .25s;
+}
+.project-card:hover {
+  border-color: var(--purple);
+  transform: translateY(-4px);
+}
+.project-card .project-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  display: block;
+}
+.project-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.project-card p {
+  font-size: .85rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+.project-card .tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.project-card .tech-tag {
+  font-size: .7rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.tag-frontend { background: rgba(167,139,250,.1); color: var(--purple); }
+.tag-backend { background: rgba(0,180,216,.1); color: var(--accent); }
+.tag-db { background: rgba(245,158,11,.1); color: var(--orange); }
+
+/* ───────────────────────────────────────────
+   GOAL SECTION
+   ─────────────────────────────────────────── */
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.goal-card .goal-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+}
+.goal-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--purple), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.goal-card p {
+  font-size: .95rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.goal-card .skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.goal-card .skill-tag {
+  background: rgba(167,139,250,.08);
+  color: var(--purple);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+/* ───────────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────────── */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: .82rem;
+}
+
+/* ───────────────────────────────────────────
+   SCROLLBAR
+   ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* ───────────────────────────────────────────
+   RESPONSIVE
+   ─────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .chapter-card { padding: 18px 16px; }
+  .chapter-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+  .chapter-header h3 { font-size: 1rem; }
+  .chapter-status { display: none; }
+  .timeline { padding-left: 44px; }
+  .arch-diagram { flex-direction: column; gap: 8px; }
+  .arch-arrow { transform: rotate(90deg); padding: 4px 0; }
+}
+
+/* ───────────────────────────────────────────
+   PRINT
+   ─────────────────────────────────────────── */
+@media print {
+  nav, #hero-canvas, .session-nav { display: none; }
+  body { background: #fff; color: #111; }
+  .code-block { background: #f6f8fa; color: #24292e; border-color: #d0d7de; }
+  .chapter-body { max-height: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="logo">2-TIER APP <span>/ course outline</span></div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#prereqs">Prerequisites</a></li>
+      <li><a href="#chapters">Chapters</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#goal">End Goal</a></li>
+      <li><a href="python-course-outline.html">Part 1 Course</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">10 CHAPTERS &middot; PART 2</div>
+    <h1>Build a <span class="highlight-purple">2-Tier</span> Web App</h1>
+    <p class="hero-tagline">SPA Frontend + Python Web Service</p>
+    <p style="color:var(--text-dim); max-width:560px; margin:0 auto 1rem; font-size:.92rem;">
+      You&rsquo;ve built a Python web service that returns HTML. Now graduate to the real thing &mdash;
+      a separate frontend that talks to a separate backend through JSON APIs.
+    </p>
+
+    <!-- Architecture diagram -->
+    <div class="arch-diagram">
+      <div class="arch-box arch-frontend">
+        &#127912; Frontend (SPA)
+        <small>HTML + CSS + JavaScript</small>
+      </div>
+      <div class="arch-arrow">
+        &#8596;
+        <small>JSON</small>
+      </div>
+      <div class="arch-box arch-backend">
+        &#9881; Backend (API)
+        <small>Python + Flask</small>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Course Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="session-nav">
+      <a href="python-course-outline.html" class="prereq-btn">Part 1 &mdash; Completed</a>
+      <a href="#chapters" class="start-btn">Start Part 2</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PREREQUISITES ═══════════════ -->
+<section id="prereqs">
+  <div class="container reveal">
+    <h2 class="section-title">Prerequisites</h2>
+    <p class="section-subtitle">What you already know from Part 1. All of these are required before starting.</p>
+
+    <div class="prereq-grid">
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>Python Basics</h4>
+          <p>Variables, data types, functions, loops, lists, dictionaries</p>
+        </div>
+      </div>
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>Flask Routes</h4>
+          <p>Creating routes with <code>@app.route</code>, returning strings and HTML</p>
+        </div>
+      </div>
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>File I/O</h4>
+          <p>Reading and writing files with <code>open()</code> and <code>with</code></p>
+        </div>
+      </div>
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>HTML Basics</h4>
+          <p>Tags, attributes, inline styles from your <code>page()</code> functions</p>
+        </div>
+      </div>
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>Git &amp; GitHub</h4>
+          <p>Branches, commits, push &mdash; you&rsquo;ve been using this for your projects</p>
+        </div>
+      </div>
+      <div class="prereq-item">
+        <span class="prereq-check">&#10003;</span>
+        <div>
+          <h4>Adventure Engine</h4>
+          <p>Multi-route Flask app with file persistence and random data</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CHAPTERS ═══════════════ -->
+<section id="chapters">
+  <div class="container reveal">
+    <h2 class="section-title">Course Chapters</h2>
+    <p class="section-subtitle">Click any chapter to expand its details, topics, code examples, and exercises.</p>
+
+    <!-- ─── PART A: THE SEPARATION ─── -->
+    <div class="part-divider">
+      <span class="part-label purple">Part A &mdash; The Separation</span>
+    </div>
+
+    <div class="timeline" id="timeline">
+
+      <!-- CHAPTER 1 -->
+      <div class="chapter current" data-chapter="1">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(167,139,250,.12);">&#128203;</div>
+              <div>
+                <div class="chapter-label">Chapter 1</div>
+                <h3>Data, Not HTML &mdash; Return JSON from Python</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-current">Start Here</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;Your Python should return data, not HTML. Let someone else worry about how it looks.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Until now, your Flask routes returned HTML strings that the browser rendered directly.
+                That works, but it means your Python code is responsible for both the data <em>and</em> the presentation.
+                Real web apps separate these concerns: the backend returns <strong>data</strong> (as JSON), and a frontend decides how to display it.
+              </p>
+              <ul class="topics-list">
+                <li>What JSON is &mdash; a universal format for exchanging data between systems</li>
+                <li>How JSON maps to Python: <code>dict</code> &#8594; <code>{}</code>, <code>list</code> &#8594; <code>[]</code>, <code>str</code> &#8594; <code>"..."</code></li>
+                <li>Flask&rsquo;s <code>jsonify()</code> function &mdash; returns JSON with the correct headers</li>
+                <li>Naming API routes with <code>/api/</code> prefix to distinguish from page routes</li>
+                <li>Viewing JSON responses in the browser (raw data, not a rendered page)</li>
+                <li>Browser dev tools &mdash; the Network tab to inspect requests and responses</li>
+              </ul>
+
+              <p class="chapter-desc" style="margin-top:8px;"><strong>Before:</strong> your adventure route returns an HTML string.</p>
+              <div class="code-block"><span class="code-label">Python &mdash; Before</span>@app.route("/hero")
+def hero():
+    role = random.choice(["Warrior", "Mage", "Rogue"])
+    strength = random.randint(1, 20)
+    return f"&lt;pre&gt;Hero: Darshu the {role}\nStrength: {strength}&lt;/pre&gt;"</div>
+
+              <p class="chapter-desc"><strong>After:</strong> same route, but returns JSON data.</p>
+              <div class="code-block"><span class="code-label">Python &mdash; After</span>from flask import Flask, jsonify
+import random
+
+app = Flask(__name__)
+
+@app.route("/api/hero")
+def hero():
+    role = random.choice(["Warrior", "Mage", "Rogue", "Healer"])
+    return jsonify({
+        "name": "Darshu",
+        "role": role,
+        "strength": random.randint(1, 20),
+        "intelligence": random.randint(1, 20),
+        "luck": random.randint(1, 20)
+    })</div>
+
+              <p class="chapter-desc">What the browser shows when you visit <code>/api/hero</code>:</p>
+              <div class="code-block"><span class="code-label">JSON response</span>{
+  "name": "Darshu",
+  "role": "Warrior",
+  "strength": 14,
+  "intelligence": 8,
+  "luck": 17
+}</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Refactor your Adventure Engine. Convert these routes to return JSON instead of HTML strings:</p>
+                <ul>
+                  <li><code>/api/hero</code> &mdash; return hero data as a JSON object</li>
+                  <li><code>/api/adventure</code> &mdash; return quest result + outcome as JSON</li>
+                  <li><code>/api/history</code> &mdash; return all past adventures as a JSON array</li>
+                  <li><code>/api/stats</code> &mdash; return adventure count as JSON</li>
+                </ul>
+                <p style="margin-top:8px;">Visit each route in your browser. You should see raw JSON, not a rendered page.</p>
+              </div>
+
+              <div class="tip-box">
+                <h4>Tip</h4>
+                <p>Install a browser extension like &ldquo;JSON Formatter&rdquo; to make JSON responses easier to read in the browser.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 2 -->
+      <div class="chapter" data-chapter="2">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#127912;</div>
+              <div>
+                <div class="chapter-label">Chapter 2</div>
+                <h3>Your First Frontend &mdash; HTML That Calls Python</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;The frontend asks, the backend answers.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Create a plain HTML file that uses JavaScript to call your Python API and display the results.
+                No frameworks, no build tools &mdash; just one <code>.html</code> file.
+                Flask will serve it as a static file alongside your API routes.
+              </p>
+              <ul class="topics-list">
+                <li>The <code>static/</code> folder in Flask &mdash; serving HTML, CSS, and JS files</li>
+                <li>Basic HTML structure: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code></li>
+                <li>JavaScript&rsquo;s <code>fetch()</code> function &mdash; makes HTTP requests from the browser</li>
+                <li>Promises and <code>.then()</code> &mdash; handling the response when it arrives</li>
+                <li><code>response.json()</code> &mdash; parsing the JSON data</li>
+                <li><code>document.getElementById()</code> &mdash; finding elements on the page</li>
+                <li><code>.innerText</code> and <code>.innerHTML</code> &mdash; putting data on the page</li>
+              </ul>
+
+              <p class="chapter-desc" style="margin-top:8px;"><strong>Step 1:</strong> Tell Flask to serve your static folder.</p>
+              <div class="code-block"><span class="code-label">Python &mdash; app.py</span>from flask import Flask, jsonify, send_from_directory
+import random
+
+app = Flask(__name__, static_folder="static")
+
+@app.route("/")
+def index():
+    return send_from_directory("static", "index.html")
+
+@app.route("/api/hero")
+def hero():
+    role = random.choice(["Warrior", "Mage", "Rogue", "Healer"])
+    return jsonify({
+        "name": "Darshu",
+        "role": role,
+        "strength": random.randint(1, 20),
+        "intelligence": random.randint(1, 20),
+        "luck": random.randint(1, 20)
+    })</div>
+
+              <p class="chapter-desc"><strong>Step 2:</strong> Create <code>static/index.html</code> &mdash; your frontend.</p>
+              <div class="code-block"><span class="code-label">HTML &mdash; static/index.html</span>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Adventure Engine&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Adventure Engine&lt;/h1&gt;
+  &lt;button id="hero-btn"&gt;Generate Hero&lt;/button&gt;
+  &lt;div id="result"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    document.getElementById("hero-btn").addEventListener("click", function() {
+      fetch("/api/hero")
+        .then(function(response) {
+          return response.json();
+        })
+        .then(function(data) {
+          document.getElementById("result").innerText =
+            data.name + " the " + data.role +
+            " | STR: " + data.strength +
+            " | INT: " + data.intelligence +
+            " | LCK: " + data.luck;
+        });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Create <code>static/index.html</code> for your adventure engine with:</p>
+                <ul>
+                  <li>A &ldquo;Generate Hero&rdquo; button that calls <code>/api/hero</code> and shows the result</li>
+                  <li>A &ldquo;Go on Adventure&rdquo; button that calls <code>/api/adventure</code> and shows what happened</li>
+                  <li>Both results should appear on the page <em>without reloading</em></li>
+                </ul>
+              </div>
+
+              <div class="tip-box">
+                <h4>File Structure</h4>
+                <p>Your project should now look like this:<br>
+                <code style="font-size:.82rem; line-height:1.8;">
+                  my-app/<br>
+                  &nbsp;&nbsp;app.py<br>
+                  &nbsp;&nbsp;static/<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;index.html
+                </code></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 3 -->
+      <div class="chapter" data-chapter="3">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#127784;</div>
+              <div>
+                <div class="chapter-label">Chapter 3</div>
+                <h3>Styling Your Frontend &mdash; CSS Basics</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;HTML is the skeleton, CSS is the skin. Keep them in separate files.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Your frontend works but looks plain. You already know inline styles from your <code>page()</code> functions.
+                Now learn to write CSS properly in a separate file, which is how real apps do it.
+              </p>
+              <ul class="topics-list">
+                <li>Linking a CSS file: <code>&lt;link rel="stylesheet" href="style.css"&gt;</code></li>
+                <li>Selectors: element (<code>h1</code>), class (<code>.card</code>), id (<code>#result</code>)</li>
+                <li>Box model: <code>margin</code>, <code>padding</code>, <code>border</code></li>
+                <li>Layout with Flexbox: <code>display: flex</code>, <code>gap</code>, <code>justify-content</code></li>
+                <li>Colors, fonts, border-radius, backgrounds</li>
+                <li>Styling buttons and hover states</li>
+              </ul>
+
+              <div class="code-split">
+                <div class="code-block"><span class="code-label">HTML</span>&lt;link rel="stylesheet" href="style.css"&gt;
+
+&lt;div class="hero-card"&gt;
+  &lt;h2 id="hero-name"&gt;&lt;/h2&gt;
+  &lt;div class="stats"&gt;
+    &lt;span class="stat"&gt;STR: &lt;span id="str"&gt;&lt;/span&gt;&lt;/span&gt;
+    &lt;span class="stat"&gt;INT: &lt;span id="int"&gt;&lt;/span&gt;&lt;/span&gt;
+    &lt;span class="stat"&gt;LCK: &lt;span id="lck"&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+                <div class="code-block"><span class="code-label">CSS &mdash; style.css</span>body {
+  font-family: sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.hero-card {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.stat {
+  background: #0f3460;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+button {
+  background: #e94560;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+button:hover {
+  background: #c73e54;
+}</div>
+              </div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Create <code>static/style.css</code> and style your adventure engine:</p>
+                <ul>
+                  <li>Dark background with light text</li>
+                  <li>Hero stats displayed in a row using flexbox</li>
+                  <li>Styled buttons with hover effects</li>
+                  <li>Cards with rounded corners for the adventure results</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 4 -->
+      <div class="chapter" data-chapter="4">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128260;</div>
+              <div>
+                <div class="chapter-label">Chapter 4</div>
+                <h3>Dynamic Lists &mdash; Rendering Arrays from the API</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;The API returns an array. Your JavaScript loops through it and builds HTML for each item.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                So far your frontend shows a single result. But your <code>/api/history</code> returns a list of adventures.
+                Learn to loop through JSON arrays in JavaScript and create HTML elements for each item &mdash; this is how every web app renders lists.
+              </p>
+              <ul class="topics-list">
+                <li>JavaScript arrays and the <code>.forEach()</code> method</li>
+                <li><code>document.createElement()</code> &mdash; creating new HTML elements in code</li>
+                <li><code>.appendChild()</code> &mdash; adding elements to the page</li>
+                <li>Clearing previous results before adding new ones</li>
+                <li>Template literals in JavaScript: <code>`Hello ${name}`</code></li>
+                <li>Building a scrollable adventure log</li>
+              </ul>
+
+              <p class="chapter-desc" style="margin-top:8px;"><strong>Backend:</strong> return history as a JSON array.</p>
+              <div class="code-block"><span class="code-label">Python</span>@app.route("/api/history")
+def history():
+    try:
+        with open("adventure_log.txt") as f:
+            adventures = [line.strip() for line in f if line.strip()]
+    except FileNotFoundError:
+        adventures = []
+
+    return jsonify({
+        "hero": "Darshu",
+        "count": len(adventures),
+        "adventures": adventures
+    })</div>
+
+              <p class="chapter-desc"><strong>Frontend:</strong> loop through the array and display each adventure.</p>
+              <div class="code-block"><span class="code-label">JavaScript</span>document.getElementById("history-btn").addEventListener("click", function() {
+  fetch("/api/history")
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      var list = document.getElementById("history-list");
+      list.innerHTML = "";   // Clear previous results
+
+      if (data.adventures.length === 0) {
+        list.innerText = "No adventures yet! Go on one first.";
+        return;
+      }
+
+      data.adventures.forEach(function(adventure, index) {
+        var item = document.createElement("div");
+        item.className = "history-item";
+        item.innerText = (index + 1) + ". " + adventure;
+        list.appendChild(item);
+      });
+    });
+});</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Add an adventure history panel to your frontend that:</p>
+                <ul>
+                  <li>Has a &ldquo;View History&rdquo; button</li>
+                  <li>Fetches <code>/api/history</code> and displays each adventure as a styled card</li>
+                  <li>Shows the total count at the top (e.g. &ldquo;Darshu has been on 5 adventures&rdquo;)</li>
+                  <li>Shows a friendly message if the list is empty</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PART B: TWO-WAY COMMUNICATION ─── -->
+      <div class="part-divider" style="margin-left:-52px; max-width:calc(100% + 52px);">
+        <span class="part-label teal">Part B &mdash; Two-Way Communication</span>
+      </div>
+
+      <!-- CHAPTER 5 -->
+      <div class="chapter" data-chapter="5">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128228;</div>
+              <div>
+                <div class="chapter-label">Chapter 5</div>
+                <h3>Sending Data &mdash; POST from the Frontend</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;GET reads data. POST sends data. The frontend can do both.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Until now, the frontend only <em>reads</em> from the API. Now it also <em>sends</em> data &mdash;
+                like a form where users type their hero name, pick a class, and submit it to the backend.
+                This is the second half of two-way communication.
+              </p>
+              <ul class="topics-list">
+                <li>HTML <code>&lt;input&gt;</code> fields and <code>&lt;select&gt;</code> dropdowns</li>
+                <li>Reading input values with <code>.value</code></li>
+                <li><code>fetch()</code> with <code>method: "POST"</code></li>
+                <li><code>JSON.stringify()</code> &mdash; converting a JS object to a JSON string</li>
+                <li>Setting <code>Content-Type: application/json</code> headers</li>
+                <li>Flask <code>request.get_json()</code> &mdash; reading the data on the backend</li>
+              </ul>
+
+              <div class="code-split">
+                <div class="code-block"><span class="code-label">HTML + JavaScript</span>&lt;h2&gt;Create Your Hero&lt;/h2&gt;
+&lt;input id="hero-name" placeholder="Hero name"&gt;
+&lt;select id="hero-role"&gt;
+  &lt;option&gt;Warrior&lt;/option&gt;
+  &lt;option&gt;Mage&lt;/option&gt;
+  &lt;option&gt;Rogue&lt;/option&gt;
+  &lt;option&gt;Healer&lt;/option&gt;
+&lt;/select&gt;
+&lt;button id="create-btn"&gt;Create&lt;/button&gt;
+&lt;div id="create-result"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+document.getElementById("create-btn")
+  .addEventListener("click", function() {
+  var heroData = {
+    name: document.getElementById("hero-name").value,
+    role: document.getElementById("hero-role").value
+  };
+
+  fetch("/api/hero", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(heroData)
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    document.getElementById("create-result")
+      .innerText = data.message;
+  });
+});
+&lt;/script&gt;</div>
+                <div class="code-block"><span class="code-label">Python &mdash; app.py</span>from flask import request
+
+@app.route("/api/hero", methods=["POST"])
+def create_hero():
+    data = request.get_json()
+
+    name = data["name"]
+    role = data["role"]
+
+    hero = {
+        "name": name,
+        "role": role,
+        "strength": random.randint(1, 20),
+        "intelligence": random.randint(1, 20),
+        "luck": random.randint(1, 20)
+    }
+
+    return jsonify({
+        "message": f"{name} the {role} "
+                   f"has been created!",
+        "hero": hero
+    }), 201</div>
+              </div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Add a &ldquo;Create Hero&rdquo; form to your frontend:</p>
+                <ul>
+                  <li>Input field for hero name</li>
+                  <li>Dropdown to pick a role</li>
+                  <li>Submit button that POSTs the data to your API</li>
+                  <li>Show the created hero&rsquo;s full stats when the server responds</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 6 -->
+      <div class="chapter" data-chapter="6">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128737;</div>
+              <div>
+                <div class="chapter-label">Chapter 6</div>
+                <h3>Validation &amp; Error Handling on Both Sides</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;Never trust data from the outside. Validate on the frontend for speed, validate on the backend for safety.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                What happens if someone submits an empty name? Or the server is down? Your app should handle these cases
+                gracefully on both sides &mdash; the frontend checks before sending, and the backend checks before saving.
+              </p>
+              <ul class="topics-list">
+                <li>Frontend validation: checking inputs before sending the request</li>
+                <li>Disabling the submit button while a request is in flight</li>
+                <li>Backend validation: checking <code>request.get_json()</code> data, returning 400 for bad input</li>
+                <li>Handling <code>fetch()</code> errors with <code>.catch()</code></li>
+                <li>Checking <code>response.ok</code> before parsing JSON</li>
+                <li>Showing error messages in the UI (red text, alerts)</li>
+              </ul>
+
+              <div class="code-split">
+                <div class="code-block"><span class="code-label">JavaScript &mdash; Frontend</span>document.getElementById("create-btn")
+  .addEventListener("click", function() {
+  var name = document.getElementById("hero-name").value.trim();
+  var resultDiv = document.getElementById("create-result");
+
+  // Frontend validation
+  if (name === "") {
+    resultDiv.innerText = "Please enter a hero name!";
+    resultDiv.style.color = "red";
+    return;
+  }
+
+  fetch("/api/hero", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      name: name,
+      role: document.getElementById("hero-role").value
+    })
+  })
+  .then(function(response) {
+    if (!response.ok) {
+      return response.json().then(function(err) {
+        throw new Error(err.error);
+      });
+    }
+    return response.json();
+  })
+  .then(function(data) {
+    resultDiv.style.color = "green";
+    resultDiv.innerText = data.message;
+  })
+  .catch(function(error) {
+    resultDiv.style.color = "red";
+    resultDiv.innerText = "Error: " + error.message;
+  });
+});</div>
+                <div class="code-block"><span class="code-label">Python &mdash; Backend</span>@app.route("/api/hero", methods=["POST"])
+def create_hero():
+    data = request.get_json()
+
+    # Backend validation
+    if not data:
+        return jsonify({
+            "error": "No data received"
+        }), 400
+
+    name = data.get("name", "").strip()
+    role = data.get("role", "").strip()
+
+    if not name:
+        return jsonify({
+            "error": "Name is required"
+        }), 400
+
+    valid_roles = [
+        "Warrior", "Mage",
+        "Rogue", "Healer"
+    ]
+    if role not in valid_roles:
+        return jsonify({
+            "error": f"Invalid role: {role}"
+        }), 400
+
+    hero = {
+        "name": name,
+        "role": role,
+        "strength": random.randint(1, 20),
+        "intelligence": random.randint(1, 20),
+        "luck": random.randint(1, 20)
+    }
+
+    return jsonify({
+        "message": f"{name} the {role} "
+                   f"created!",
+        "hero": hero
+    }), 201</div>
+              </div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Add validation to your Create Hero form on both sides:</p>
+                <ul>
+                  <li>Frontend: prevent submit if name is empty; show an error message</li>
+                  <li>Backend: reject empty names (400), reject invalid roles (400)</li>
+                  <li>Frontend: handle backend errors gracefully, show the error message in red</li>
+                  <li>Bonus: disable the button while the request is loading</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 7 -->
+      <div class="chapter" data-chapter="7">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128196;</div>
+              <div>
+                <div class="chapter-label">Chapter 7</div>
+                <h3>Multiple Pages Without Reloading &mdash; SPA Navigation</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;A Single Page App has only one HTML file. Different &lsquo;pages&rsquo; are just different content shown and hidden with JavaScript.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Right now everything lives in one scrollable page. Real SPAs have navigation &mdash;
+                click &ldquo;Hero&rdquo; to see the hero panel, click &ldquo;History&rdquo; to see the log &mdash;
+                without the browser loading a new page. You do this by showing/hiding <code>&lt;div&gt;</code> sections.
+              </p>
+              <ul class="topics-list">
+                <li>Navigation bar with clickable links</li>
+                <li>Multiple <code>&lt;div&gt;</code> sections, one per &ldquo;page&rdquo;</li>
+                <li>Showing one section and hiding the rest with <code>style.display</code></li>
+                <li>Adding an &ldquo;active&rdquo; class to the current nav link</li>
+                <li>Loading data when a section becomes visible</li>
+              </ul>
+
+              <div class="code-block"><span class="code-label">HTML + JavaScript</span>&lt;nav&gt;
+  &lt;a href="#" class="nav-link active" data-page="hero"&gt;Hero&lt;/a&gt;
+  &lt;a href="#" class="nav-link" data-page="adventure"&gt;Adventure&lt;/a&gt;
+  &lt;a href="#" class="nav-link" data-page="history"&gt;History&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;div id="page-hero" class="page"&gt;...hero content...&lt;/div&gt;
+&lt;div id="page-adventure" class="page" style="display:none"&gt;...adventure content...&lt;/div&gt;
+&lt;div id="page-history" class="page" style="display:none"&gt;...history content...&lt;/div&gt;
+
+&lt;script&gt;
+  var navLinks = document.querySelectorAll(".nav-link");
+
+  navLinks.forEach(function(link) {
+    link.addEventListener("click", function(e) {
+      e.preventDefault();
+      var targetPage = this.getAttribute("data-page");
+
+      // Hide all pages
+      document.querySelectorAll(".page").forEach(function(page) {
+        page.style.display = "none";
+      });
+
+      // Show the target page
+      document.getElementById("page-" + targetPage).style.display = "block";
+
+      // Update active nav link
+      navLinks.forEach(function(l) { l.classList.remove("active"); });
+      this.classList.add("active");
+    });
+  });
+&lt;/script&gt;</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Reorganize your adventure engine into a proper SPA with three sections:</p>
+                <ul>
+                  <li><strong>Hero</strong> &mdash; create or generate a hero</li>
+                  <li><strong>Adventure</strong> &mdash; go on a quest, see the result</li>
+                  <li><strong>History</strong> &mdash; view past adventures, stats, and reset</li>
+                </ul>
+                <p style="margin-top:8px;">Add a styled navigation bar at the top. Only one section should be visible at a time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PART C: REAL PERSISTENCE ─── -->
+      <div class="part-divider" style="margin-left:-52px; max-width:calc(100% + 52px);">
+        <span class="part-label orange">Part C &mdash; Real Persistence</span>
+      </div>
+
+      <!-- CHAPTER 8 -->
+      <div class="chapter" data-chapter="8">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128451;</div>
+              <div>
+                <div class="chapter-label">Chapter 8</div>
+                <h3>Databases &mdash; SQLite in Python</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;Text files work for small projects. Databases work for everything.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                Your adventure log is saved to a <code>.txt</code> file. That works, but it&rsquo;s fragile &mdash; you can&rsquo;t search,
+                filter, or structure the data. SQLite is a database built into Python (no installation needed) that lets you
+                store and query data properly.
+              </p>
+              <ul class="topics-list">
+                <li>What a database is &mdash; structured, queryable, reliable storage</li>
+                <li>Tables, rows, and columns &mdash; think of it like a spreadsheet</li>
+                <li>Python&rsquo;s built-in <code>sqlite3</code> module &mdash; no install required</li>
+                <li>SQL basics: <code>CREATE TABLE</code>, <code>INSERT INTO</code>, <code>SELECT</code></li>
+                <li>Parameterized queries with <code>?</code> placeholders (prevents SQL injection)</li>
+                <li>Connecting, executing, committing, and closing</li>
+              </ul>
+
+              <div class="code-block"><span class="code-label">Python</span>import sqlite3
+
+# Connect to (or create) the database file
+conn = sqlite3.connect("adventure.db")
+cursor = conn.cursor()
+
+# Create the table (only runs once thanks to IF NOT EXISTS)
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS adventures (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        hero_name TEXT NOT NULL,
+        quest TEXT NOT NULL,
+        result TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+""")
+conn.commit()
+
+# Insert a new adventure
+cursor.execute(
+    "INSERT INTO adventures (hero_name, quest, result) VALUES (?, ?, ?)",
+    ("Darshu", "Explored the haunted castle", "SUCCESS")
+)
+conn.commit()
+
+# Read all adventures
+cursor.execute("SELECT * FROM adventures")
+rows = cursor.fetchall()
+for row in rows:
+    print(row)
+
+conn.close()</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Replace the <code>adventure_log.txt</code> file with a SQLite database:</p>
+                <ul>
+                  <li>Create an <code>adventures</code> table with columns for hero name, quest, result, and timestamp</li>
+                  <li>When someone goes on an adventure, INSERT the result into the database</li>
+                  <li>When someone views history, SELECT all adventures from the database</li>
+                  <li>The <code>/api/stats</code> route should use <code>SELECT COUNT(*)</code> instead of counting lines in a file</li>
+                </ul>
+              </div>
+
+              <div class="warning-box">
+                <h4>Security Note</h4>
+                <p>Always use <code>?</code> placeholders in SQL queries, never f-strings. This prevents SQL injection attacks.<br>
+                <code style="color:var(--red);">Bad:</code> <code>f"SELECT * FROM users WHERE name = '{name}'"</code><br>
+                <code style="color:var(--green);">Good:</code> <code>"SELECT * FROM users WHERE name = ?", (name,)</code></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 9 -->
+      <div class="chapter" data-chapter="9">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#128295;</div>
+              <div>
+                <div class="chapter-label">Chapter 9</div>
+                <h3>Full CRUD &mdash; Create, Read, Update, Delete</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;Every data app does four things: Create, Read, Update, Delete. Master CRUD and you can build anything.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                So far you can create adventures and read them. Now add the ability to update and delete &mdash;
+                completing the four fundamental operations that every data-driven app needs.
+                You&rsquo;ll wire up the frontend buttons to backend API endpoints that modify the database.
+              </p>
+              <ul class="topics-list">
+                <li>REST conventions: GET (read), POST (create), PUT (update), DELETE (delete)</li>
+                <li>URL parameters for targeting specific records: <code>/api/adventures/&lt;id&gt;</code></li>
+                <li>SQL <code>UPDATE</code> and <code>DELETE</code> statements</li>
+                <li>Frontend: edit button, delete button with confirmation</li>
+                <li>Refreshing the list after a change</li>
+              </ul>
+
+              <div class="code-block"><span class="code-label">Python &mdash; Full CRUD API</span># CREATE - add a new adventure
+@app.route("/api/adventures", methods=["POST"])
+def create_adventure():
+    data = request.get_json()
+    conn = sqlite3.connect("adventure.db")
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO adventures (hero_name, quest, result) VALUES (?, ?, ?)",
+        (data["hero_name"], data["quest"], data["result"])
+    )
+    conn.commit()
+    adventure_id = cursor.lastrowid
+    conn.close()
+    return jsonify({"id": adventure_id, "message": "Adventure saved!"}), 201
+
+# READ - get all adventures
+@app.route("/api/adventures")
+def get_adventures():
+    conn = sqlite3.connect("adventure.db")
+    conn.row_factory = sqlite3.Row      # Return dicts instead of tuples
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM adventures ORDER BY created_at DESC")
+    adventures = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    return jsonify(adventures)
+
+# UPDATE - modify an adventure's result
+@app.route("/api/adventures/&lt;int:id&gt;", methods=["PUT"])
+def update_adventure(id):
+    data = request.get_json()
+    conn = sqlite3.connect("adventure.db")
+    cursor = conn.cursor()
+    cursor.execute("UPDATE adventures SET result = ? WHERE id = ?", (data["result"], id))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Adventure updated!"})
+
+# DELETE - remove an adventure
+@app.route("/api/adventures/&lt;int:id&gt;", methods=["DELETE"])
+def delete_adventure(id):
+    conn = sqlite3.connect("adventure.db")
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM adventures WHERE id = ?", (id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Adventure deleted!"})</div>
+
+              <div class="code-block"><span class="code-label">JavaScript &mdash; Delete Button</span>function deleteAdventure(id) {
+  if (!confirm("Are you sure you want to delete this adventure?")) {
+    return;
+  }
+  fetch("/api/adventures/" + id, { method: "DELETE" })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      alert(data.message);
+      loadHistory();   // Refresh the list
+    });
+}</div>
+
+              <div class="exercise-box">
+                <h4>Exercise</h4>
+                <p>Build a complete CRUD interface for your adventure engine:</p>
+                <ul>
+                  <li>Each adventure in the history list has a &ldquo;Delete&rdquo; button</li>
+                  <li>Clicking delete shows a confirmation dialog, then removes it from the database</li>
+                  <li>Add an &ldquo;Edit&rdquo; button that lets you change the adventure result</li>
+                  <li>The list refreshes automatically after any change</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 10 -->
+      <div class="chapter" data-chapter="10">
+        <div class="chapter-dot"></div>
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <div class="chapter-header-left">
+              <div class="chapter-icon" style="background:rgba(148,163,184,.1);">&#127942;</div>
+              <div>
+                <div class="chapter-label">Chapter 10</div>
+                <h3>Putting It All Together &mdash; Your Own App</h3>
+              </div>
+            </div>
+            <span class="chapter-status status-upcoming">Upcoming</span>
+            <span class="chapter-arrow">&#9660;</span>
+          </div>
+          <div class="chapter-body">
+            <div class="chapter-body-inner">
+              <div class="key-concept">
+                <span class="kc-icon">&#128161;</span>
+                <p>&ldquo;You have all the pieces. Now build something entirely your own.&rdquo;</p>
+              </div>
+              <p class="chapter-desc">
+                This is the capstone. You pick a project idea, plan it out, and build it from scratch using everything
+                you&rsquo;ve learned: a Python/Flask backend that exposes JSON APIs with a SQLite database, and an HTML/CSS/JS
+                frontend that communicates with it. No more following step-by-step &mdash; you&rsquo;re the architect.
+              </p>
+              <ul class="topics-list">
+                <li>Planning your project: what data do you need? What actions can users take?</li>
+                <li>Designing your database tables</li>
+                <li>Designing your API endpoints (what URLs, what methods, what data)</li>
+                <li>Building the backend first, testing with the browser</li>
+                <li>Building the frontend, connecting it to each API</li>
+                <li>Testing, debugging, polishing</li>
+              </ul>
+
+              <div class="tip-box">
+                <h4>Project Checklist</h4>
+                <p>Your project should have all of these:</p>
+                <ul style="margin-top:6px; padding-left: 16px; font-size:.84rem; color:var(--text-dim);">
+                  <li>At least 3 API endpoints (mix of GET and POST)</li>
+                  <li>Data stored in a SQLite database</li>
+                  <li>A styled frontend with navigation</li>
+                  <li>At least one form that sends data to the backend</li>
+                  <li>Error handling on both sides</li>
+                  <li>Code pushed to GitHub on your own branch</li>
+                </ul>
+              </div>
+
+              <div class="exercise-box">
+                <h4>Project Ideas (pick one or propose your own)</h4>
+                <p>See the Projects section below for detailed ideas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /timeline -->
+  </div>
+</section>
+
+<!-- ═══════════════ PROJECTS ═══════════════ -->
+<section id="projects" style="background: linear-gradient(180deg, var(--bg) 0%, #0d1220 50%, var(--bg) 100%);">
+  <div class="container reveal">
+    <h2 class="section-title">Capstone Project Ideas</h2>
+    <p class="section-subtitle">Pick one and build it from scratch. Each uses the full stack you&rsquo;ve learned.</p>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <span class="project-icon">&#128221;</span>
+        <h3>Quiz App</h3>
+        <p>Store questions and answers in the database. The frontend shows one question at a time, tracks the score, and shows the final result. Add an admin page to create new questions.</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">GET /api/questions</span>
+          <span class="tech-tag tag-backend">POST /api/answers</span>
+          <span class="tech-tag tag-db">questions table</span>
+          <span class="tech-tag tag-frontend">score tracker</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <span class="project-icon">&#9745;</span>
+        <h3>To-Do List</h3>
+        <p>Add, complete, and delete tasks. Each task has a title, status (pending/done), and creation date. Filter by status. The classic CRUD project &mdash; simple but teaches everything.</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">full CRUD API</span>
+          <span class="tech-tag tag-db">tasks table</span>
+          <span class="tech-tag tag-frontend">checkboxes</span>
+          <span class="tech-tag tag-frontend">filters</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <span class="project-icon">&#127860;</span>
+        <h3>Recipe Book</h3>
+        <p>Save recipes with a title, ingredients list, and instructions. Browse all recipes, view details for one, and add new ones. Search by ingredient.</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">GET/POST recipes</span>
+          <span class="tech-tag tag-db">recipes table</span>
+          <span class="tech-tag tag-frontend">detail view</span>
+          <span class="tech-tag tag-frontend">search bar</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <span class="project-icon">&#128499;</span>
+        <h3>Class Poll / Voting App</h3>
+        <p>Create polls with multiple options. Everyone votes once. See live results as a bar chart. Great for class decisions like &ldquo;what game do we play today?&rdquo;</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">POST /api/vote</span>
+          <span class="tech-tag tag-db">polls + votes tables</span>
+          <span class="tech-tag tag-frontend">bar chart</span>
+          <span class="tech-tag tag-frontend">live refresh</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <span class="project-icon">&#128218;</span>
+        <h3>Flashcard Study App</h3>
+        <p>Create flashcards with a question on the front and answer on the back. Shuffle mode, mark cards as learned, track progress per session.</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">CRUD flashcards</span>
+          <span class="tech-tag tag-db">flashcards table</span>
+          <span class="tech-tag tag-frontend">flip animation</span>
+          <span class="tech-tag tag-frontend">progress bar</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <span class="project-icon">&#127918;</span>
+        <h3>High Score Board</h3>
+        <p>A leaderboard API. Users submit their name and score. View the top 10, filter by game. Can be used as a backend for any other game project.</p>
+        <div class="tech-tags">
+          <span class="tech-tag tag-backend">POST /api/scores</span>
+          <span class="tech-tag tag-db">scores table</span>
+          <span class="tech-tag tag-frontend">sorted table</span>
+          <span class="tech-tag tag-frontend">rank badges</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ WHAT TO AVOID ═══════════════ -->
+<section id="avoid">
+  <div class="container reveal">
+    <h2 class="section-title">What to Avoid (For Now)</h2>
+    <p class="section-subtitle">Keep things simple. These tools are valuable but would add complexity without adding learning value at this stage.</p>
+
+    <div class="avoid-grid">
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No React / Vue / Angular</h4>
+          <p>Vanilla JavaScript is enough. Frameworks add build tools, file structures, and abstractions that obscure the fundamentals.</p>
+        </div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No ORMs (SQLAlchemy)</h4>
+          <p>Write raw SQL with <code>sqlite3</code>. ORMs hide how databases actually work. Learn the real thing first.</p>
+        </div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No npm / Node.js</h4>
+          <p>Keep the frontend as plain <code>.html</code>, <code>.css</code>, and <code>.js</code> files served by Flask. No package managers, no bundlers.</p>
+        </div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No Docker / Deployment</h4>
+          <p>Keep running locally with <code>python app.py</code>. Deployment is a whole separate topic for later.</p>
+        </div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No async/await (yet)</h4>
+          <p>Use <code>.then()</code> chains for now. They make the data flow more visible. Introduce async/await once students are comfortable.</p>
+        </div>
+      </div>
+      <div class="avoid-item">
+        <span class="avoid-icon">&#10060;</span>
+        <div>
+          <h4>No Authentication</h4>
+          <p>No login systems, passwords, or sessions. Focus on the data flow first. Auth is important but a separate course.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ END GOAL ═══════════════ -->
+<section id="goal" style="background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%);">
+  <div class="container reveal" style="text-align:center;">
+    <h2 class="section-title">The End Goal</h2>
+    <p class="section-subtitle">By Chapter 10, you will have built this from scratch.</p>
+
+    <div class="goal-card">
+      <span class="goal-icon">&#127919;</span>
+      <h3>A Real 2-Tier Web Application</h3>
+      <p>
+        A single-page frontend built with HTML, CSS, and vanilla JavaScript that communicates with a
+        Python/Flask API backend through JSON. Data is persisted in a SQLite database with full CRUD operations.
+        The frontend and backend are cleanly separated &mdash; the same architecture used by real-world web apps.
+      </p>
+      <div style="margin: 24px auto; max-width: 500px;">
+        <div class="arch-diagram" style="margin:0;">
+          <div class="arch-box arch-frontend" style="padding:12px 20px; font-size:.85rem; min-width:130px;">
+            &#127912; SPA Frontend
+            <small>HTML &middot; CSS &middot; JS</small>
+          </div>
+          <div class="arch-arrow" style="font-size:1.4rem; padding:0 8px;">
+            &#8596;
+            <small>JSON</small>
+          </div>
+          <div class="arch-box arch-backend" style="padding:12px 20px; font-size:.85rem; min-width:130px;">
+            &#9881; Flask API
+            <small>Python &middot; SQLite</small>
+          </div>
+        </div>
+      </div>
+      <div class="skill-tags">
+        <span class="skill-tag">HTML</span>
+        <span class="skill-tag">CSS</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">fetch()</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">Flask</span>
+        <span class="skill-tag">JSON API</span>
+        <span class="skill-tag">SQLite</span>
+        <span class="skill-tag">CRUD</span>
+        <span class="skill-tag">SPA</span>
+        <span class="skill-tag">Validation</span>
+        <span class="skill-tag">Git &amp; GitHub</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="container">
+    AI Studio Mission Program &middot; 2-Tier App Course &middot; 2026
+  </div>
+</footer>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* ── Nav scroll shadow + active link ──── */
+  const nav = $('#main-nav');
+  const sections = $$('section');
+  const navLinks = $$('.nav-links a');
+
+  function onScroll() {
+    const scrollY = window.scrollY;
+    nav.classList.toggle('scrolled', scrollY > 40);
+
+    let current = '';
+    for (const sec of sections) {
+      if (scrollY >= sec.offsetTop - 200) current = sec.id;
+    }
+    navLinks.forEach(a => {
+      const href = a.getAttribute('href');
+      if (href.startsWith('#')) {
+        a.classList.toggle('active', href === '#' + current);
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Hamburger ──────────────────────────── */
+  const hamburger = $('#hamburger');
+  const navLinksUl = $('#nav-links');
+  hamburger.addEventListener('click', () => navLinksUl.classList.toggle('open'));
+  navLinksUl.addEventListener('click', e => {
+    if (e.target.tagName === 'A') navLinksUl.classList.remove('open');
+  });
+
+  /* ── Reveal on scroll ──────────────────── */
+  const revealEls = $$('.reveal');
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ── Hero canvas (network nodes) ──────── */
+  const canvas = $('#hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let nodes = [];
+  const NODE_COUNT = 60;
+  const CONNECT_DIST = 120;
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function initNodes() {
+    nodes = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1,
+        // Alternate between purple and cyan nodes
+        color: i % 3 === 0 ? 'rgba(167,139,250,' : 'rgba(0,180,216,'
+      });
+    }
+  }
+  initNodes();
+
+  function drawNodes() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+      if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fillStyle = a.color + '0.5)';
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CONNECT_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = a.color + (0.12 * (1 - dist / CONNECT_DIST)) + ')';
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawNodes);
+  }
+  drawNodes();
+
+  /* ── Progress bar ──────────────────────── */
+  const TOTAL = 10;
+  const COMPLETED = 0;
+  const pct = Math.round((COMPLETED / TOTAL) * 100);
+  setTimeout(() => {
+    $('#progress-fill').style.width = pct + '%';
+    $('#progress-pct').textContent = pct + '%';
+  }, 600);
+
+  /* ── Chapter accordion ─────────────────── */
+  $$('.chapter').forEach(chapter => {
+    const card = $('.chapter-card', chapter);
+    card.addEventListener('click', () => {
+      const wasOpen = chapter.classList.contains('open');
+      // Close all others
+      $$('.chapter').forEach(c => c.classList.remove('open'));
+      if (!wasOpen) chapter.classList.add('open');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

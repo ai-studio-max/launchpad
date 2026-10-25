@@ -1,0 +1,7 @@
+Warrior
+Mage
+Rogue
+Healer
+Paladin
+Necromancer
+Bard

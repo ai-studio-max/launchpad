@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Week 2 — Functions, Modules &amp; File I/O</title>
+<style>
+/* ───────────────────────────────────────────
+   RESET & BASE
+   ─────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #0a0e17;
+  --bg-card:   #111827;
+  --bg-card-hover: #1a2332;
+  --border:    #1e293b;
+  --text:      #e2e8f0;
+  --text-dim:  #94a3b8;
+  --accent:    #00b4d8;
+  --accent-dim:#0078d4;
+  --green:     #22c55e;
+  --orange:    #f59e0b;
+  --red:       #ef4444;
+  --purple:    #a78bfa;
+  --pink:      #f472b6;
+  --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:      'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --radius:    10px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ───────────────────────────────────────────
+   UTILITY
+   ─────────────────────────────────────────── */
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-subtitle {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+
+section {
+  padding: 80px 0;
+  position: relative;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────
+   NAVIGATION
+   ─────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(10,14,23,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.5); }
+
+nav .nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+nav .logo {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+nav .logo span { color: var(--text-dim); font-weight: 400; }
+
+nav .nav-links { display: flex; gap: 6px; list-style: none; }
+nav .nav-links a {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: .82rem;
+  color: var(--text-dim);
+  transition: all .2s;
+}
+nav .nav-links a:hover,
+nav .nav-links a.active {
+  color: var(--text);
+  background: rgba(0,180,216,.1);
+  text-decoration: none;
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 22px; height: 2px;
+  background: var(--text-dim);
+  border-radius: 2px;
+  transition: .3s;
+}
+
+@media (max-width: 720px) {
+  .hamburger { display: flex; }
+  nav .nav-links {
+    display: none;
+    position: absolute;
+    top: 56px; left: 0; right: 0;
+    flex-direction: column;
+    background: rgba(10,14,23,.97);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  nav .nav-links.open { display: flex; }
+}
+
+/* ───────────────────────────────────────────
+   HERO
+   ─────────────────────────────────────────── */
+#hero {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: .4rem;
+}
+.hero-content h1 .highlight { color: var(--accent); }
+
+.hero-tagline {
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  margin-bottom: .8rem;
+  font-weight: 300;
+}
+
+.hero-week {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: rgba(0,180,216,.12);
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  margin-bottom: 1.5rem;
+}
+
+.session-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.session-nav a {
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.session-nav .recap-btn {
+  background: rgba(167,139,250,.12);
+  color: var(--purple);
+  border: 1px solid rgba(167,139,250,.25);
+}
+.session-nav .recap-btn:hover {
+  background: rgba(167,139,250,.2);
+  text-decoration: none;
+}
+.session-nav .new-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  color: #fff;
+  border: none;
+}
+.session-nav .new-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,180,216,.3);
+  text-decoration: none;
+}
+
+/* ───────────────────────────────────────────
+   STATUS BADGE
+   ─────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.status-chip .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.chip-done { background: rgba(34,197,94,.1); color: var(--green); }
+.chip-done .dot { background: var(--green); }
+.chip-new { background: rgba(0,180,216,.1); color: var(--accent); }
+.chip-new .dot { background: var(--accent); animation: pulse 2s infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+
+/* ───────────────────────────────────────────
+   CONCEPT CARD (recap + new)
+   ─────────────────────────────────────────── */
+.topic-section { margin-bottom: 3.5rem; }
+.topic-section:last-child { margin-bottom: 0; }
+
+.topic-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.5rem;
+}
+.topic-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+.topic-header h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.topic-header .topic-tag {
+  font-size: .7rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.tag-recap { background: rgba(167,139,250,.12); color: var(--purple); }
+.tag-new { background: rgba(0,180,216,.12); color: var(--accent); }
+
+.topic-desc {
+  color: var(--text-dim);
+  font-size: .95rem;
+  margin-bottom: 1.2rem;
+  max-width: 720px;
+}
+
+.analogy-box {
+  background: rgba(0,180,216,.05);
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.2rem;
+  font-size: .9rem;
+  color: var(--text-dim);
+}
+.analogy-box strong { color: var(--accent); }
+
+.code-block {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: #c9d1d9;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.code-label {
+  position: absolute;
+  top: 8px; right: 12px;
+  font-size: .65rem;
+  color: var(--text-dim);
+  background: rgba(30,41,59,.8);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.output-block {
+  background: #0f1a10;
+  border: 1px solid #1a3a1a;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: var(--green);
+  white-space: pre;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.output-label {
+  position: absolute;
+  top: 8px; right: 12px;
+  font-size: .65rem;
+  color: #4ade80;
+  background: rgba(15,26,16,.8);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+/* ───────────────────────────────────────────
+   KEY POINTS GRID
+   ─────────────────────────────────────────── */
+.key-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 1.2rem;
+}
+
+.key-point {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  transition: border-color .25s;
+}
+.key-point:hover { border-color: var(--accent); }
+
+.key-point h4 {
+  font-size: .92rem;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.key-point p {
+  font-size: .84rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   TRY IT / CHALLENGE BOXES
+   ─────────────────────────────────────────── */
+.try-it {
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-top: 1rem;
+}
+.try-it h4 {
+  color: var(--orange);
+  font-size: .95rem;
+  margin-bottom: 8px;
+}
+.try-it p, .try-it li {
+  font-size: .88rem;
+  color: var(--text-dim);
+}
+.try-it ol, .try-it ul {
+  padding-left: 20px;
+  margin-top: 6px;
+}
+.try-it li { margin-bottom: 4px; }
+
+/* ───────────────────────────────────────────
+   DIVIDER
+   ─────────────────────────────────────────── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0 0 3.5rem;
+}
+
+/* ───────────────────────────────────────────
+   RECAP GRID
+   ─────────────────────────────────────────── */
+.recap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 2rem;
+}
+
+.recap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .25s, border-color .25s;
+}
+.recap-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--purple);
+}
+.recap-card .rc-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  display: block;
+}
+.recap-card h4 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.recap-card p {
+  font-size: .8rem;
+  color: var(--text-dim);
+}
+
+/* ───────────────────────────────────────────
+   ACCORDION
+   ─────────────────────────────────────────── */
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color .25s;
+}
+.acc-item:hover { border-color: var(--accent); }
+
+.acc-header {
+  padding: 18px 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.acc-header h4 {
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acc-arrow {
+  color: var(--text-dim);
+  font-size: .8rem;
+  transition: transform .3s;
+}
+.acc-item.open .acc-arrow { transform: rotate(180deg); }
+
+.acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+.acc-item.open .acc-body {
+  max-height: 2000px;
+}
+.acc-body-inner {
+  padding: 0 22px 22px;
+}
+
+/* ───────────────────────────────────────────
+   CHEAT SHEET TABLE
+   ─────────────────────────────────────────── */
+.cheat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+  margin-bottom: 1rem;
+}
+.cheat-table th {
+  text-align: left;
+  padding: 10px 14px;
+  background: rgba(0,180,216,.08);
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.cheat-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.cheat-table tr:last-child td { border-bottom: none; }
+.cheat-table code {
+  font-family: var(--mono);
+  background: rgba(0,180,216,.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: .8rem;
+  color: var(--accent);
+}
+
+/* ───────────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────────── */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: .82rem;
+}
+
+/* ───────────────────────────────────────────
+   SCROLLBAR
+   ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* ───────────────────────────────────────────
+   PRINT
+   ─────────────────────────────────────────── */
+@media print {
+  nav, #hero-canvas, .session-nav { display: none; }
+  body { background: #fff; color: #111; }
+  .code-block { background: #f6f8fa; color: #24292e; border-color: #d0d7de; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="logo">PYTHON <span>/ week 2</span></div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#recap">Recap</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#modules">Modules</a></li>
+      <li><a href="#fileio">File I/O</a></li>
+      <li><a href="#cheatsheet">Cheat Sheet</a></li>
+      <li><a href="index.html">Launchpad</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-week">SESSION 2</div>
+    <h1><span class="highlight">Python</span> Level Up</h1>
+    <p class="hero-tagline">Functions, Modules &amp; File I/O</p>
+    <p style="color:var(--text-dim); max-width:520px; margin:0 auto 1.5rem; font-size:.92rem;">
+      You've built a solid foundation. Now it's time to organize your code like a pro, tap into Python's
+      superpowers, and read &amp; write real files.
+    </p>
+    <div class="session-nav">
+      <a href="#recap" class="recap-btn">Review What You Know</a>
+      <a href="#functions" class="new-btn">Jump to New Stuff</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ RECAP ═══════════════ -->
+<section id="recap">
+  <div class="container reveal">
+    <h2 class="section-title">Quick Recap</h2>
+    <p class="section-subtitle">Everything you've learned so far &mdash; click each topic to review.</p>
+
+    <div class="status-bar">
+      <span class="status-chip chip-done"><span class="dot"></span> Variables</span>
+      <span class="status-chip chip-done"><span class="dot"></span> input()</span>
+      <span class="status-chip chip-done"><span class="dot"></span> for loops</span>
+      <span class="status-chip chip-done"><span class="dot"></span> while loops</span>
+      <span class="status-chip chip-new"><span class="dot"></span> Functions</span>
+      <span class="status-chip chip-new"><span class="dot"></span> Modules</span>
+      <span class="status-chip chip-new"><span class="dot"></span> File I/O</span>
+    </div>
+
+    <div class="accordion" id="recap-accordion">
+
+      <!-- VARIABLES -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <h4><span>&#128230;</span> Variables &amp; Data Types</h4>
+          <span class="acc-arrow">&#9660;</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            <p class="topic-desc">A variable is a name that points to a value. Python figures out the type automatically.</p>
+            <div class="code-block"><span class="code-label">Python</span>name = "Aisha"          # str  (text)
+age = 15                 # int  (whole number)
+gpa = 3.85               # float (decimal)
+is_student = True        # bool (True / False)
+
+print(type(name))        # &lt;class 'str'&gt;</div>
+            <div class="key-points">
+              <div class="key-point">
+                <h4>&#9989; Naming rules</h4>
+                <p>Start with a letter or <code>_</code>. No spaces &mdash; use <code>snake_case</code>.</p>
+              </div>
+              <div class="key-point">
+                <h4>&#128260; Re-assignment</h4>
+                <p>You can change a variable's value (and even its type) at any time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INPUT -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <h4><span>&#9000;&#65039;</span> input() &mdash; Getting User Input</h4>
+          <span class="acc-arrow">&#9660;</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            <p class="topic-desc"><code>input()</code> pauses the program and waits for the user to type something. It always returns a <strong>string</strong>.</p>
+            <div class="code-block"><span class="code-label">Python</span>name = input("What's your name? ")
+print("Hello, " + name + "!")
+
+# Need a number? Convert it:
+age = int(input("How old are you? "))
+print("Next year you'll be", age + 1)</div>
+            <div class="output-block"><span class="output-label">Output</span>What's your name? Aisha
+Hello, Aisha!
+How old are you? 15
+Next year you'll be 16</div>
+            <div class="analogy-box">
+              <strong>Remember:</strong> <code>input()</code> always gives you a string. Want math?
+              Wrap it in <code>int()</code> or <code>float()</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOR LOOP -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <h4><span>&#128260;</span> for Loops</h4>
+          <span class="acc-arrow">&#9660;</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            <p class="topic-desc">A <code>for</code> loop goes through each item in a sequence &mdash; a list, a string, or a range of numbers.</p>
+            <div class="code-block"><span class="code-label">Python</span># Loop through a list
+colors = ["red", "green", "blue"]
+for color in colors:
+    print(color)
+
+# Loop with range
+for i in range(5):        # 0, 1, 2, 3, 4
+    print("Step", i)
+
+# Loop through a string
+for letter in "Python":
+    print(letter)</div>
+            <div class="key-points">
+              <div class="key-point">
+                <h4>&#127919; Use when</h4>
+                <p>You know <em>how many times</em> to repeat, or you're going through a collection.</p>
+              </div>
+              <div class="key-point">
+                <h4>&#128161; range(start, stop, step)</h4>
+                <p><code>range(1, 11)</code> gives 1&ndash;10. <code>range(0, 10, 2)</code> gives evens.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHILE LOOP -->
+      <div class="acc-item">
+        <div class="acc-header">
+          <h4><span>&#128256;</span> while Loops</h4>
+          <span class="acc-arrow">&#9660;</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            <p class="topic-desc">A <code>while</code> loop keeps repeating as long as a condition is <code>True</code>. Be careful &mdash; forgetting to update the condition causes infinite loops!</p>
+            <div class="code-block"><span class="code-label">Python</span># Count up
+count = 1
+while count &lt;= 5:
+    print("Count:", count)
+    count += 1           # IMPORTANT: update the variable!
+
+# Password checker
+password = ""
+while password != "python123":
+    password = input("Enter password: ")
+print("Access granted!")</div>
+            <div class="key-points">
+              <div class="key-point">
+                <h4>&#127919; Use when</h4>
+                <p>You <em>don't know</em> how many times to repeat &mdash; you keep going until something happens.</p>
+              </div>
+              <div class="key-point">
+                <h4>&#128721; break &amp; continue</h4>
+                <p><code>break</code> exits the loop. <code>continue</code> skips to the next iteration.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /accordion -->
+  </div>
+</section>
+
+<!-- ═══════════════ FUNCTIONS ═══════════════ -->
+<section id="functions" style="background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%);">
+  <div class="container reveal">
+    <h2 class="section-title">New: Functions</h2>
+    <p class="section-subtitle">Write it once, use it everywhere.</p>
+
+    <div class="topic-section">
+      <div class="analogy-box">
+        <strong>Real-world analogy:</strong> A function is like a vending machine. You put something in (parameters),
+        it does its thing inside, and gives you something back (return value). You don't need to know
+        how it works inside &mdash; you just press the button.
+      </div>
+
+      <!-- BASICS -->
+      <h3 style="margin: 2rem 0 1rem; font-size:1.15rem;">Defining &amp; Calling a Function</h3>
+      <p class="topic-desc">
+        Use the <code>def</code> keyword, give it a name, add parentheses for inputs, and indent the body.
+      </p>
+
+      <div class="code-block"><span class="code-label">Python</span># Define a function
+def greet(name):
+    print("Hello, " + name + "!")
+
+# Call it
+greet("Aisha")       # Hello, Aisha!
+greet("Jordan")      # Hello, Jordan!</div>
+
+      <div class="key-points">
+        <div class="key-point">
+          <h4>&#128221; def</h4>
+          <p>Keyword that tells Python "I'm creating a function."</p>
+        </div>
+        <div class="key-point">
+          <h4>&#128229; Parameters</h4>
+          <p>Inputs the function expects. Listed inside the parentheses.</p>
+        </div>
+        <div class="key-point">
+          <h4>&#128222; Calling</h4>
+          <p>Use the function name + parentheses to run it: <code>greet("Alex")</code></p>
+        </div>
+      </div>
+
+      <!-- RETURN VALUES -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Return Values</h3>
+      <p class="topic-desc">
+        Functions can send a result back using <code>return</code>. This lets you save the result in a variable or use it in expressions.
+      </p>
+
+      <div class="code-block"><span class="code-label">Python</span>def add(a, b):
+    return a + b
+
+result = add(3, 7)
+print(result)          # 10
+print(add(10, 20))     # 30
+
+# Without return, a function gives back None
+def say_hi():
+    print("Hi!")
+
+x = say_hi()           # Prints "Hi!"
+print(x)               # None</div>
+
+      <!-- MULTIPLE PARAMS + DEFAULTS -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Default Parameters</h3>
+      <p class="topic-desc">You can give parameters default values so they're optional when calling.</p>
+
+      <div class="code-block"><span class="code-label">Python</span>def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))        # 25  (uses default exponent=2)
+print(power(2, 10))    # 1024</div>
+
+      <!-- SCOPE -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Scope: Where Variables Live</h3>
+
+      <div class="code-block"><span class="code-label">Python</span>x = "global"         # Lives everywhere
+
+def my_func():
+    y = "local"      # Lives only inside my_func
+    print(x)         # Can see global variables
+    print(y)         # Can see its own variables
+
+my_func()
+print(x)             # Works fine
+# print(y)           # ERROR! y doesn't exist out here</div>
+
+      <div class="analogy-box">
+        <strong>Think of it this way:</strong> Variables created inside a function are like notes on a whiteboard in a classroom.
+        When class ends (function finishes), the board gets erased. Variables outside the function are like posters on the hallway wall &mdash; everyone can see them.
+      </div>
+
+      <!-- TRY IT -->
+      <div class="try-it">
+        <h4>&#9997;&#65039; Try It Yourself</h4>
+        <ol>
+          <li>Write a function <code>is_even(n)</code> that returns <code>True</code> if n is even, <code>False</code> otherwise.</li>
+          <li>Write a function <code>max_of_three(a, b, c)</code> that returns the largest of three numbers.</li>
+          <li>Write a function <code>countdown(n)</code> that prints numbers from n down to 1, then prints "Go!"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ MODULES ═══════════════ -->
+<section id="modules">
+  <div class="container reveal">
+    <h2 class="section-title">New: Modules</h2>
+    <p class="section-subtitle">Don't reinvent the wheel &mdash; import someone else's.</p>
+
+    <div class="topic-section">
+      <div class="analogy-box">
+        <strong>Real-world analogy:</strong> A module is like an app on your phone. Your phone (Python) comes with built-in
+        apps (built-in modules), and you can also download new ones (install packages). Instead of building a calculator from scratch, you just open the calculator app.
+      </div>
+
+      <!-- WHAT IS A MODULE -->
+      <h3 style="margin: 2rem 0 1rem; font-size:1.15rem;">What is a Module?</h3>
+      <p class="topic-desc">
+        A module is just a <code>.py</code> file that contains functions, variables, and classes. Python has hundreds of built-in modules you can use for free.
+      </p>
+
+      <div class="code-block"><span class="code-label">Python</span># Method 1: Import the whole module
+import math
+print(math.sqrt(16))       # 4.0
+print(math.pi)             # 3.141592653589793
+
+# Method 2: Import specific things
+from math import sqrt, pi
+print(sqrt(16))            # 4.0
+print(pi)                  # 3.14159...
+
+# Method 3: Give it a nickname
+import random as rng
+print(rng.randint(1, 10))  # Random number 1-10</div>
+
+      <!-- USEFUL MODULES -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Useful Built-in Modules</h3>
+
+      <div class="key-points">
+        <div class="key-point">
+          <h4><code>math</code></h4>
+          <p><code>sqrt()</code>, <code>pi</code>, <code>ceil()</code>, <code>floor()</code>, <code>pow()</code> &mdash; math operations.</p>
+        </div>
+        <div class="key-point">
+          <h4><code>random</code></h4>
+          <p><code>randint()</code>, <code>choice()</code>, <code>shuffle()</code> &mdash; randomness.</p>
+        </div>
+        <div class="key-point">
+          <h4><code>datetime</code></h4>
+          <p><code>datetime.now()</code>, date arithmetic &mdash; dates and times.</p>
+        </div>
+        <div class="key-point">
+          <h4><code>os</code></h4>
+          <p>Interact with your computer: list files, get paths, check if files exist.</p>
+        </div>
+      </div>
+
+      <!-- RANDOM EXAMPLES -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Example: Building a Dice Roller</h3>
+
+      <div class="code-block"><span class="code-label">Python</span>import random
+
+def roll_dice(sides=6):
+    return random.randint(1, sides)
+
+# Roll a regular die
+print("You rolled:", roll_dice())
+
+# Roll a 20-sided die (D&amp;D style)
+print("D20:", roll_dice(20))
+
+# Simulate 5 rolls
+for i in range(5):
+    print(f"Roll {i+1}: {roll_dice()}")</div>
+
+      <!-- YOUR OWN MODULE -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Creating Your Own Module</h3>
+      <p class="topic-desc">
+        Any Python file can be a module! Just save your functions in a <code>.py</code> file and import it from another file.
+      </p>
+
+      <div class="code-block"><span class="code-label">helpers.py</span># helpers.py  &mdash; your custom module
+
+def greet(name):
+    return f"Hey {name}, welcome back!"
+
+def is_even(n):
+    return n % 2 == 0</div>
+
+      <div class="code-block"><span class="code-label">main.py</span># main.py  &mdash; imports your module
+
+from helpers import greet, is_even
+
+print(greet("Aisha"))      # Hey Aisha, welcome back!
+print(is_even(7))           # False</div>
+
+      <div class="try-it">
+        <h4>&#9997;&#65039; Try It Yourself</h4>
+        <ol>
+          <li>Use <code>random.choice()</code> to pick a random item from a list of your favorite foods.</li>
+          <li>Use <code>math.ceil()</code> and <code>math.floor()</code> to round 7.3 up and down.</li>
+          <li>Create a file <code>my_tools.py</code> with a function <code>shout(text)</code> that returns text in ALL CAPS with "!!!" at the end. Import and use it in another file.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FILE I/O ═══════════════ -->
+<section id="fileio" style="background: linear-gradient(180deg, var(--bg) 0%, #0d1220 100%);">
+  <div class="container reveal">
+    <h2 class="section-title">New: File I/O</h2>
+    <p class="section-subtitle">Read from files. Write to files. Your programs can now remember things.</p>
+
+    <div class="topic-section">
+      <div class="analogy-box">
+        <strong>Real-world analogy:</strong> So far, everything your program knows disappears when it stops running &mdash;
+        like writing on a whiteboard that gets erased. File I/O is like writing in a notebook. The
+        information stays there even after you close it, and you can open it again later.
+      </div>
+
+      <!-- WRITING -->
+      <h3 style="margin: 2rem 0 1rem; font-size:1.15rem;">Writing to a File</h3>
+
+      <div class="code-block"><span class="code-label">Python</span># "w" = write mode (creates file or overwrites it)
+file = open("journal.txt", "w")
+file.write("Day 1: Learned about functions!\n")
+file.write("Day 2: Learned about modules!\n")
+file.close()
+
+# Better way: use 'with' (auto-closes the file)
+with open("journal.txt", "w") as file:
+    file.write("Day 1: Learned about functions!\n")
+    file.write("Day 2: Learned about modules!\n")
+# File is automatically closed here</div>
+
+      <div class="key-points">
+        <div class="key-point">
+          <h4><code>"w"</code> &mdash; Write</h4>
+          <p>Creates a new file or <strong>overwrites</strong> existing content. Be careful!</p>
+        </div>
+        <div class="key-point">
+          <h4><code>"a"</code> &mdash; Append</h4>
+          <p>Adds to the <strong>end</strong> of the file without erasing what's already there.</p>
+        </div>
+        <div class="key-point">
+          <h4><code>"r"</code> &mdash; Read</h4>
+          <p>Opens for reading only. This is the default mode.</p>
+        </div>
+      </div>
+
+      <!-- READING -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Reading from a File</h3>
+
+      <div class="code-block"><span class="code-label">Python</span># Read the entire file as one big string
+with open("journal.txt", "r") as file:
+    content = file.read()
+    print(content)
+
+# Read line by line (great for big files)
+with open("journal.txt", "r") as file:
+    for line in file:
+        print(line.strip())   # .strip() removes extra newlines</div>
+      <div class="output-block"><span class="output-label">Output</span>Day 1: Learned about functions!
+Day 2: Learned about modules!</div>
+
+      <!-- APPEND -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Appending to a File</h3>
+
+      <div class="code-block"><span class="code-label">Python</span># "a" = append mode (adds to end, doesn't erase)
+with open("journal.txt", "a") as file:
+    file.write("Day 3: Learned about File I/O!\n")</div>
+
+      <!-- PRACTICAL EXAMPLE -->
+      <h3 style="margin: 2.5rem 0 1rem; font-size:1.15rem;">Putting It All Together: A Simple To-Do App</h3>
+
+      <div class="code-block"><span class="code-label">Python</span>def add_task(task):
+    with open("tasks.txt", "a") as file:
+        file.write(task + "\n")
+    print(f"Added: {task}")
+
+def show_tasks():
+    try:
+        with open("tasks.txt", "r") as file:
+            tasks = file.readlines()
+            if not tasks:
+                print("No tasks yet!")
+                return
+            print("--- Your Tasks ---")
+            for i, task in enumerate(tasks, 1):
+                print(f"  {i}. {task.strip()}")
+    except FileNotFoundError:
+        print("No tasks yet! Add your first one.")
+
+# Main loop
+while True:
+    action = input("\n(a)dd task, (s)how tasks, (q)uit: ")
+    if action == "a":
+        task = input("Enter task: ")
+        add_task(task)
+    elif action == "s":
+        show_tasks()
+    elif action == "q":
+        print("Bye!")
+        break</div>
+
+      <div class="analogy-box">
+        <strong>Notice:</strong> This program uses <strong>everything</strong> you've learned &mdash; variables, input(),
+        while loops, for loops, functions, and file I/O. That's how real programs are built: by combining simple concepts together.
+      </div>
+
+      <div class="try-it">
+        <h4>&#9997;&#65039; Try It Yourself</h4>
+        <ol>
+          <li>Write a program that asks the user for 3 favorite movies and saves them to <code>movies.txt</code>.</li>
+          <li>Write a program that reads <code>movies.txt</code> and prints them with numbers.</li>
+          <li>Modify the To-Do app above to add a "delete task" feature (hint: read all tasks, remove one, write them back).</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+<section id="cheatsheet">
+  <div class="container reveal">
+    <h2 class="section-title">Cheat Sheet</h2>
+    <p class="section-subtitle">Everything from today on one screen. Bookmark this page!</p>
+
+    <table class="cheat-table">
+      <thead>
+        <tr>
+          <th>Concept</th>
+          <th>Syntax</th>
+          <th>What It Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Define function</strong></td>
+          <td><code>def name(params):</code></td>
+          <td>Creates a reusable block of code</td>
+        </tr>
+        <tr>
+          <td><strong>Return value</strong></td>
+          <td><code>return value</code></td>
+          <td>Sends a result back to the caller</td>
+        </tr>
+        <tr>
+          <td><strong>Default param</strong></td>
+          <td><code>def f(x, y=10):</code></td>
+          <td>y is optional, defaults to 10</td>
+        </tr>
+        <tr>
+          <td><strong>Import module</strong></td>
+          <td><code>import math</code></td>
+          <td>Load a module to use its functions</td>
+        </tr>
+        <tr>
+          <td><strong>Import specific</strong></td>
+          <td><code>from math import sqrt</code></td>
+          <td>Load only what you need</td>
+        </tr>
+        <tr>
+          <td><strong>Import as alias</strong></td>
+          <td><code>import random as rng</code></td>
+          <td>Give a module a shorter name</td>
+        </tr>
+        <tr>
+          <td><strong>Write file</strong></td>
+          <td><code>open("f.txt", "w")</code></td>
+          <td>Create / overwrite a file</td>
+        </tr>
+        <tr>
+          <td><strong>Read file</strong></td>
+          <td><code>open("f.txt", "r")</code></td>
+          <td>Open a file for reading</td>
+        </tr>
+        <tr>
+          <td><strong>Append file</strong></td>
+          <td><code>open("f.txt", "a")</code></td>
+          <td>Add to end of a file</td>
+        </tr>
+        <tr>
+          <td><strong>Auto-close</strong></td>
+          <td><code>with open(...) as f:</code></td>
+          <td>Automatically closes file when done</td>
+        </tr>
+        <tr>
+          <td><strong>Read all</strong></td>
+          <td><code>f.read()</code></td>
+          <td>Get entire file as one string</td>
+        </tr>
+        <tr>
+          <td><strong>Read lines</strong></td>
+          <td><code>f.readlines()</code></td>
+          <td>Get a list of lines</td>
+        </tr>
+        <tr>
+          <td><strong>Handle missing file</strong></td>
+          <td><code>try / except FileNotFoundError</code></td>
+          <td>Don't crash if file doesn't exist</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="container">
+    AI Studio Mission Program &middot; Python Week 2 &middot; 2026
+  </div>
+</footer>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* ── Nav scroll shadow + active link ──── */
+  const nav = $('#main-nav');
+  const sections = $$('section');
+  const navLinks = $$('.nav-links a');
+
+  function onScroll() {
+    const scrollY = window.scrollY;
+    nav.classList.toggle('scrolled', scrollY > 40);
+    let current = '';
+    for (const sec of sections) {
+      if (scrollY >= sec.offsetTop - 200) current = sec.id;
+    }
+    navLinks.forEach(a => {
+      const href = a.getAttribute('href');
+      if (href.startsWith('#')) {
+        a.classList.toggle('active', href === '#' + current);
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Hamburger ──────────────────────────── */
+  const hamburger = $('#hamburger');
+  const navLinksUl = $('#nav-links');
+  hamburger.addEventListener('click', () => navLinksUl.classList.toggle('open'));
+  navLinksUl.addEventListener('click', e => {
+    if (e.target.tagName === 'A') navLinksUl.classList.remove('open');
+  });
+
+  /* ── Reveal on scroll ──────────────────── */
+  const revealEls = $$('.reveal');
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ── Hero canvas (particles) ──────────── */
+  const canvas = $('#hero-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let nodes = [];
+    const NODE_COUNT = 50;
+    const CONNECT_DIST = 130;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initNodes() {
+      nodes = [];
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 1
+        });
+      }
+    }
+    initNodes();
+
+    function drawNodes() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,180,216,0.5)';
+        ctx.fill();
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < CONNECT_DIST) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(0,180,216,${0.12 * (1 - dist / CONNECT_DIST)})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawNodes);
+    }
+    drawNodes();
+  }
+
+  /* ── Accordion ──────────────────────────── */
+  $$('.acc-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const item = header.parentElement;
+      const wasOpen = item.classList.contains('open');
+      // Close all in same accordion
+      const accordion = item.parentElement;
+      $$('.acc-item', accordion).forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

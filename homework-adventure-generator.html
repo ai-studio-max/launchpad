@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework: Random Adventure Generator</title>
+<style>
+  @page {
+    margin: 0.75in;
+    size: letter;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1a1a2e;
+    background: #fff;
+    line-height: 1.7;
+    padding: 40px;
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ──────────────────────────── */
+  .hw-header {
+    border-bottom: 3px solid #1a1a2e;
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+    page-break-inside: avoid;
+  }
+
+  .hw-header .course-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+
+  .hw-header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+
+  .hw-header .subtitle {
+    font-size: 1.05rem;
+    color: #4b5563;
+    font-style: italic;
+  }
+
+  .hw-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hw-meta-item {
+    font-size: 0.85rem;
+    color: #374151;
+  }
+
+  .hw-meta-item strong {
+    color: #1a1a2e;
+  }
+
+  /* ── Sections ────────────────────────── */
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #e5e7eb;
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+
+  /* ── Concepts box ────────────────────── */
+  .concepts-box {
+    background: #f0f4ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    page-break-inside: avoid;
+  }
+
+  .concepts-box .label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #4338ca;
+    margin-bottom: 4px;
+  }
+
+  .concepts-box p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+
+  /* ── Route cards ─────────────────────── */
+  .route-card {
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    page-break-inside: avoid;
+  }
+
+  .route-card .route-path {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 6px;
+  }
+
+  .route-card .route-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    margin-bottom: 2px;
+  }
+
+  .route-card p, .route-card li {
+    font-size: 0.9rem;
+  }
+
+  .route-card ul {
+    margin: 8px 0 8px 20px;
+  }
+
+  .route-card li {
+    margin-bottom: 3px;
+  }
+
+  /* ── Example output ──────────────────── */
+  .example-output {
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 10px 0;
+    white-space: pre;
+    line-height: 1.6;
+    page-break-inside: avoid;
+  }
+
+  .example-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9ca3af;
+    margin-bottom: 4px;
+  }
+
+  /* ── Code blocks ─────────────────────── */
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.88em;
+    color: #be185d;
+  }
+
+  pre.code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 10px 0 16px;
+    white-space: pre;
+    line-height: 1.6;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+
+  /* ── Hint box ────────────────────────── */
+  .hint-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .hint-box .label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #b45309;
+    margin-bottom: 6px;
+  }
+
+  .hint-box ul {
+    margin: 0 0 0 20px;
+  }
+
+  .hint-box li {
+    font-size: 0.9rem;
+    margin-bottom: 3px;
+    color: #374151;
+  }
+
+  /* ── Stretch box ─────────────────────── */
+  .stretch-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .stretch-box .label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #15803d;
+    margin-bottom: 6px;
+  }
+
+  .stretch-box ul {
+    margin: 0 0 0 20px;
+  }
+
+  .stretch-box li {
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+
+  /* ── Checklist ───────────────────────── */
+  .checklist {
+    list-style: none;
+    margin: 12px 0 0 0;
+  }
+
+  .checklist li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 7px;
+    font-size: 0.9rem;
+  }
+
+  .checklist li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #9ca3af;
+    border-radius: 3px;
+    background: #fff;
+  }
+
+  /* ── File structure ──────────────────── */
+  .file-tree {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 14px 20px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    margin: 10px 0 16px;
+    color: #334155;
+    page-break-inside: avoid;
+  }
+
+  /* ── Divider ─────────────────────────── */
+  hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 28px 0;
+  }
+
+  /* ── Footer ──────────────────────────── */
+  .hw-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 2px solid #1a1a2e;
+    font-size: 0.8rem;
+    color: #6b7280;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+
+  /* ── Print tweaks ────────────────────── */
+  @media print {
+    body {
+      padding: 0;
+      font-size: 11pt;
+    }
+
+    .example-output, pre.code-block {
+      background: #f1f5f9 !important;
+      color: #1a1a2e !important;
+      border: 1px solid #d1d5db;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .route-card {
+      break-inside: avoid;
+    }
+
+    .concepts-box, .hint-box, .stretch-box {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<div class="hw-header">
+  <div class="course-label">AI Studio Mission Program &mdash; Python Course</div>
+  <h1>Homework: Random Adventure Generator</h1>
+  <p class="subtitle">Build a Flask web service that creates heroes and sends them on random quests</p>
+  <div class="hw-meta">
+    <div class="hw-meta-item"><strong>Covers:</strong> Chapters 1 &ndash; 8</div>
+    <div class="hw-meta-item"><strong>Type:</strong> Flask Web App</div>
+    <div class="hw-meta-item"><strong>Files to submit:</strong> <code>app.py</code>, <code>adventures.txt</code></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONCEPTS ═══════════════ -->
+<div class="concepts-box">
+  <div class="label">Concepts You Will Practice</div>
+  <p>
+    Data Types &bull; Variables &bull; Functions &bull;
+    Modules (<code>random</code>) &bull; File I/O &bull;
+    How the Web Works &bull; Flask Routes
+  </p>
+</div>
+
+<!-- ═══════════════ MISSION ═══════════════ -->
+<h2>The Mission</h2>
+<p>
+  Build a Flask app called <strong>Adventure Engine</strong>. It generates a random hero with stats,
+  sends them on quests pulled from a text file, logs every adventure to disk, and lets you view the
+  full history&mdash;all through URLs in the browser.
+</p>
+
+<!-- ═══════════════ SETUP ═══════════════ -->
+<h2>Getting Started</h2>
+<p>Before you start coding, create a folder with these files:</p>
+<div class="file-tree">
+adventure-engine/<br>
+&nbsp;&nbsp;&nbsp;&nbsp;app.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&larr; your Flask application<br>
+&nbsp;&nbsp;&nbsp;&nbsp;adventures.txt &nbsp;&nbsp;&nbsp;&nbsp;&larr; one adventure scenario per line
+</div>
+
+<p>At the top of your <code>app.py</code>, set your hero's name as a variable. This is
+the character you'll use throughout the app:</p>
+<pre class="code-block">from flask import Flask
+import random
+
+app = Flask(__name__)
+
+# Change this to your own name!
+HERO_NAME = "Aisha"   # or "Shiv", "Nishi", "Darshu", "Antara"</pre>
+
+<!-- ═══════════════ ROUTES ═══════════════ -->
+<h2>What to Build &mdash; Route by Route</h2>
+
+<!-- Route 1 -->
+<div class="route-card">
+  <div class="route-label">Route 1</div>
+  <div class="route-path">/</div>
+  <p><strong>Welcome page.</strong> Return a plain-text message that welcomes the user and lists
+  the available routes so they know what to try.</p>
+  <div class="example-label">Example response</div>
+  <div class="example-output">Welcome to the Adventure Engine!
+
+Available routes:
+  /hero         - Generate your hero
+  /adventure    - Go on a random quest
+  /history      - View past adventures
+  /about        - About this app</div>
+</div>
+
+<!-- Route 2 -->
+<div class="route-card">
+  <div class="route-label">Route 2</div>
+  <div class="route-path">/hero</div>
+  <p><strong>Generate your hero.</strong> Write a function called <code>generate_hero()</code> that:</p>
+  <ul>
+    <li>Uses the <code>HERO_NAME</code> variable you defined at the top of the file</li>
+    <li>Uses <code>random.randint(1, 20)</code> to roll three stats: <strong>Strength</strong>, <strong>Intelligence</strong>, and <strong>Luck</strong></li>
+    <li>Uses <code>random.choice()</code> to pick a role from a list like
+    <code>["Warrior", "Mage", "Rogue", "Healer"]</code></li>
+    <li>Returns a formatted string with the hero's info</li>
+  </ul>
+  <p>Your route function should call <code>generate_hero()</code> and return the result.</p>
+  <div class="example-label">Example &mdash; visiting localhost:5000/hero might return</div>
+  <div class="example-output">Hero: Shiv the Warrior
+Strength: 16 | Intelligence: 9 | Luck: 14</div>
+  <p style="color:#6b7280; font-size:0.85rem; margin-top:4px;">
+    <em>Refresh the page a few times &mdash; the stats and role should change each time!</em>
+  </p>
+</div>
+
+<!-- Route 3 -->
+<div class="route-card">
+  <div class="route-label">Route 3</div>
+  <div class="route-path">/adventure</div>
+  <p><strong>Go on a quest.</strong> This route does two things:</p>
+  <ul>
+    <li><strong>Read</strong> your <code>adventures.txt</code> file and use <code>random.choice()</code>
+    to pick one adventure line</li>
+    <li><strong>Append</strong> the chosen adventure to a file called <code>adventure_log.txt</code>
+    so your hero builds up a history over time</li>
+  </ul>
+  <p>Return the hero's name and their adventure.</p>
+  <div class="example-label">Example &mdash; visiting localhost:5000/adventure might return</div>
+  <div class="example-output">Nishi's Adventure:
+A dragon appeared but it just wanted a high-five.</div>
+  <p style="color:#6b7280; font-size:0.85rem; margin-top:4px;">
+    <em>Each time you refresh, your hero goes on a new random quest and it gets saved to the log.</em>
+  </p>
+</div>
+
+<!-- Route 4 -->
+<div class="route-card">
+  <div class="route-label">Route 4</div>
+  <div class="route-path">/history</div>
+  <p><strong>View past adventures.</strong> Read <code>adventure_log.txt</code> and return every adventure
+  your hero has been on, numbered.</p>
+  <p>If the file doesn't exist (you haven't gone on any quests yet), return a friendly message instead of crashing.
+  Use <code>try</code>/<code>except FileNotFoundError</code>.</p>
+  <div class="example-label">Example &mdash; visiting /history after three adventures</div>
+  <div class="example-output">Darshu's Adventure Log:
+1. A dragon appeared but it just wanted a high-five.
+2. You found a magical pizza that restores all health.
+3. A mysterious stranger gave you a glowing sword.</div>
+  <div class="example-label">Example &mdash; visiting /history before any adventures</div>
+  <div class="example-output">No adventures yet for Antara! Visit /adventure to go on your first quest.</div>
+</div>
+
+<!-- Route 5 -->
+<div class="route-card">
+  <div class="route-label">Route 5</div>
+  <div class="route-path">/about</div>
+  <p><strong>About page.</strong> Return a short description of what this app does and who built it (you!).</p>
+</div>
+
+<!-- ═══════════════ ADVENTURES FILE ═══════════════ -->
+<h2>Create Your adventures.txt</h2>
+<p>Write at least <strong>6 adventure scenarios</strong>, one per line. Be creative&mdash;the funnier
+the better. Here are some ideas to get you started:</p>
+<pre class="code-block">You discovered a hidden cave full of ancient scrolls.
+A dragon appeared but it just wanted a high-five.
+You found a magical pizza that restores all health.
+You accidentally walked into a wall. Twice.
+A mysterious stranger gave you a glowing sword.
+You tripped over a rock and found buried treasure.
+You befriended a talking cat who knows Python.
+A wizard challenged you to a coding duel and lost.
+You found Shiv's secret stash of enchanted snacks.
+Nishi's map led you straight into a tickle monster's lair.
+Darshu left you a riddle that unlocked a hidden door.
+Antara's potion turned you invisible for five minutes.
+Aisha's spell book fell from the sky and hit you on the head.</pre>
+<p>Feel free to replace all of these with your own ideas. The weirder, the better.</p>
+
+<!-- ═══════════════ HINTS ═══════════════ -->
+<div class="hint-box">
+  <div class="label">Hints</div>
+  <ul>
+    <li>You need <code>from flask import Flask</code> and <code>import random</code></li>
+    <li>Use <code>with open(...)</code> for all file reading and writing</li>
+    <li>To append to a file, use mode <code>"a"</code> &mdash; e.g. <code>open("adventure_log.txt", "a")</code></li>
+    <li>To read all lines from a file: <code>f.read().splitlines()</code></li>
+    <li>Use f-strings to build your response: <code>f"{HERO_NAME} the {role}"</code></li>
+    <li>Wrap the <code>/history</code> file read in <code>try</code> / <code>except FileNotFoundError</code></li>
+    <li>Each route needs its own function with a <code>@app.route()</code> decorator</li>
+    <li>Don't forget <code>app.run(debug=True)</code> at the bottom of your file</li>
+  </ul>
+</div>
+
+<!-- ═══════════════ SKELETON ═══════════════ -->
+<h2>Starter Skeleton</h2>
+<p>If you get stuck, here is the structure of the file to get you going. Fill in the parts
+marked with comments:</p>
+<pre class="code-block">from flask import Flask
+import random
+
+app = Flask(__name__)
+
+HERO_NAME = "Aisha"   # &lt;-- put your own name here!
+
+def generate_hero():
+    # Pick a random role using random.choice()
+    # Roll 3 random stats using random.randint(1, 20)
+    # Return a formatted string with the hero info
+    pass
+
+@app.route("/")
+def home():
+    # Return a welcome message listing the routes
+    pass
+
+@app.route("/hero")
+def hero():
+    # Call generate_hero() and return the result
+    pass
+
+@app.route("/adventure")
+def adventure():
+    # Read adventures.txt, pick a random line
+    # Append it to adventure_log.txt
+    # Return the hero name + the adventure
+    pass
+
+@app.route("/history")
+def history():
+    # Try to read adventure_log.txt
+    # If file not found, return a friendly message
+    # Otherwise, return all adventures numbered
+    pass
+
+@app.route("/about")
+def about():
+    # Return info about the app and who built it
+    pass
+
+if __name__ == "__main__":
+    app.run(debug=True)</pre>
+
+<!-- ═══════════════ STRETCH ═══════════════ -->
+<div class="stretch-box">
+  <div class="label">Stretch Goals (optional &mdash; extra challenge)</div>
+  <ul>
+    <li><strong>Stat check:</strong> In <code>/adventure</code>, roll a random number 1&ndash;20. If it's
+    less than or equal to 10, the adventure <em>succeeds</em>; otherwise it <em>fails</em>.
+    Show "SUCCESS" or "FAILED" in the response and log it.</li>
+    <li><strong>Adventure count:</strong> Add a <code>/stats</code> route that reads
+    <code>adventure_log.txt</code> and returns how many adventures your hero has been on.</li>
+    <li><strong>Custom roles file:</strong> Move the hero roles into a separate
+    <code>roles.txt</code> file and read from it, so you can add new roles without changing code.</li>
+    <li><strong>Reset:</strong> Add a <code>/reset</code> route that deletes the log file so
+    your hero can start fresh. (Hint: <code>import os</code> and <code>os.remove()</code>)</li>
+  </ul>
+</div>
+
+<!-- ═══════════════ SUBMISSION ═══════════════ -->
+<h2>Submission Checklist</h2>
+<p>Before you submit, make sure you can check off every box:</p>
+<ul class="checklist">
+  <li>I created <code>adventures.txt</code> with at least 6 scenarios I wrote myself</li>
+  <li>Visiting <code>localhost:5000/</code> shows a welcome message with available routes</li>
+  <li>Visiting <code>/hero</code> shows a random hero with stats (refreshing changes the stats)</li>
+  <li>Visiting <code>/adventure</code> shows a random quest and saves it to <code>adventure_log.txt</code></li>
+  <li>Visiting <code>/adventure</code> multiple times adds more entries to the log file</li>
+  <li>Visiting <code>/history</code> shows all past adventures, numbered</li>
+  <li>Visiting <code>/history</code> before any adventures shows a friendly message (no crash!)</li>
+  <li>Visiting <code>/about</code> shows info about the app</li>
+  <li>I wrote a <code>generate_hero()</code> function and called it from my route</li>
+  <li>I used <code>with open(...)</code> for all file operations</li>
+</ul>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<div class="hw-footer">
+  AI Studio Mission Program &bull; Python Course &bull; Chapters 1&ndash;8 Homework &bull; 2026
+</div>
+
+</body>
+</html>
